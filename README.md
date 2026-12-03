@@ -139,8 +139,9 @@ palette and run in the repository (`$LFGIT_REPO`, `$LFGIT_BRANCH` are set):
 
 If a push, pull or fetch fails because of a login, the error ends with a hint to add a token under Settings. Accounts are added and removed at once. Name, email and SSL are saved with the **Save** button (shown on both Account and Network) (**Revert** reloads the file); appearance applies at once.
 
-Rewriting history works on the checked-out branch and refuses ranges that contain merge commits; your local edits
-are stashed and restored around it.
+Rewriting history works on the checked-out branch. **Reword** works anywhere in it, below merge commits too, and cannot
+conflict: it leaves your files and staged changes alone. The other rewrites refuse ranges that contain merge commits; your
+local edits are stashed and restored around them.
 
 `lfgit open` (in a repository) or **File › Open Repository…** shows every conflicted file; pick one
 and resolve it the way VS Code does, but on files of any size.

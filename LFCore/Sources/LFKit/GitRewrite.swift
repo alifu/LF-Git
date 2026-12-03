@@ -10,22 +10,6 @@ extension GitClient {
 
     // MARK: - Public actions
 
-    /// Changes the message of any commit on the current branch.
-    public func rewordCommit(_ commit: GitCommit, message: String) throws {
-        guard !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw GitClientError.emptyMessage }
-        let messageFile = FileManager.default.temporaryDirectory.appendingPathComponent("lfgit-msg-\(UUID().uuidString)")
-        try Data(message.utf8).write(to: messageFile)
-        // Kept if the rebase stops (a failing hook, a conflict later on): `rebase --continue` runs the exec again.
-        var finished = false
-        defer { if finished { try? FileManager.default.removeItem(at: messageFile) } }
-        let amend = "exec git commit --amend -q --no-verify --cleanup=whitespace -F \(Self.shellQuoted(messageFile.path))"
-        try rewrite(from: commit.parents.first) { range in
-            try Self.require(range.first?.hash == commit.hash, "That commit is not on the current branch.")
-            return range.flatMap { ["pick \($0.hash)"] + ($0.hash == commit.hash ? [amend] : []) }
-        }
-        finished = true
-    }
-
     /// Makes the configured user (`user.name`/`user.email`) the commit's author; the message and changes stay.
     public func resetAuthor(of commit: GitCommit) throws {
         let amend = "exec git commit --amend -q --no-verify --no-edit --allow-empty --reset-author"
