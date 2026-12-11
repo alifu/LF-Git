@@ -6,7 +6,7 @@ struct TerminalEnvironmentSection: View {
 
     var body: some View {
         SettingsCard("Terminal environment",
-                     description: "An app started from the Dock does not see what your shell exports. With this on, git here uses your terminal's PATH (for gh or git-credential-manager), SSH agent and tokens such as GITHUB_TOKEN, so what works in the terminal works here. Only those settings are taken, and values are never shown or logged.") {
+                     description: "An app started from the Dock does not see what your shell exports. With this on, git here uses your terminal's PATH (for gh or git-credential-manager), SSH agent and tokens such as GITHUB_TOKEN, so what works in the terminal works here. Hooks also get the rest of what your shell exports, such as JAVA_HOME. Values are never shown or logged.") {
             VStack(alignment: .leading, spacing: 8) {
                 Toggle("Use my terminal's environment", isOn: Binding(
                     get: { environment.isEnabled }, set: { environment.setEnabled($0) }))

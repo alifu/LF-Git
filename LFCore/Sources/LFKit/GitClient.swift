@@ -156,16 +156,19 @@ public struct GitClient: Sendable {
         return try git.run(["rev-parse", "--short", "HEAD"]).text
     }
 
-    /// Puts the hook shims first on `PATH`; nothing when there are none.
+    /// What a command that runs hooks gets: the terminal's environment, with the hook shims (if any) first on `PATH`.
     static func hookEnvironment(_ shims: URL?) -> [String: String] {
-        guard let shims else { return [:] }
-        return ["PATH": HookShims.path(prepending: shims, to: Git.inheritedEnvironment["PATH"])]
+        var environment = GitEnvironment.shared.hooks
+        if let shims {
+            environment["PATH"] = HookShims.path(prepending: shims, to: environment["PATH"] ?? Git.inheritedEnvironment["PATH"])
+        }
+        return environment
     }
 
     /// Adds the staged changes to the last commit and keeps its message.
     public func amendKeepingMessage(noVerify: Bool = false) throws {
         try git.run(Self.noEditor + ["commit", "-q", "--amend", "--no-edit"] + (noVerify ? ["--no-verify"] : []),
-                    environment: Self.noEditorEnvironment)
+                    environment: Self.hookEnvironment(nil).merging(Self.noEditorEnvironment) { _, new in new })
     }
 
     /// The full message of HEAD, for amending; nil before the first commit.
@@ -305,7 +308,7 @@ public struct GitClient: Sendable {
         guard let branch = status.branch else { throw GitClientError.notOnBranch }
         let flags = (force ? ["--force-with-lease"] : []) + (runHooks ? [] : ["--no-verify"])
         let effectiveTimeout = runHooks && hasHook(named: "pre-push") ? timeout.map { max($0, Self.hookTimeout) } : timeout
-        let environment = Self.hookEnvironment(runHooks ? hookShims : nil)
+        let environment = runHooks ? Self.hookEnvironment(hookShims) : [:]
         if status.upstream != nil {
             try git.run(["push", "-q"] + flags, environment: environment, timeout: effectiveTimeout,
                         cancellation: cancellation, onStandardError: onOutput,

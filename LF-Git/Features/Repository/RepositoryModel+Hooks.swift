@@ -42,9 +42,15 @@ extension RepositoryModel {
         }
     }
 
-    /// The folder of `open` / `osascript` stand-ins for hooks, when the setting is on. Written off the main thread;
-    /// a failure is logged and the command runs without them (hooks then open Terminal as before).
+    /// Gets ready to run hooks: waits for the terminal environment, then returns the folder of `open` / `osascript`
+    /// stand-ins, when that setting is on. Written off the main thread; a failure is logged and the command runs
+    /// without them (hooks then open Terminal as before).
     func hookShims() async -> URL? {
+        await TerminalEnvironment.shared.finishLoading()
+        if TerminalEnvironment.shared.didFail {
+            record(.error, "Could not read your shell's environment, so hooks run without it. Try Reload in Settings.",
+                   succeeded: false)
+        }
         guard HookPreferences().runsTerminalActionsInline else { return nil }
         do {
             return try await Self.installHookShims()

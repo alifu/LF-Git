@@ -1,12 +1,13 @@
 import Foundation
 
-/// The settings of the user's terminal that git depends on, which an app started from the Dock does not get:
-/// a `PATH` with Homebrew tools (`gh`, `git-credential-manager`), the SSH agent, and tokens exported in `.zshrc`.
+/// The settings of the user's terminal, which an app started from the Dock does not get. Git itself takes only
+/// what it depends on (a `PATH` with Homebrew tools, the SSH agent, tokens); hooks, which are the user's own
+/// scripts and may need `JAVA_HOME` and the like, take nearly everything.
 public enum LoginEnvironment {
     public static let beginMarker = "__LFGIT_ENV_BEGIN__"
     public static let endMarker = "__LFGIT_ENV_END__"
 
-    /// Only these are taken. Variables such as `GIT_DIR` or `GIT_INDEX_FILE` would point git at the wrong
+    /// Git commands take only these. Variables such as `GIT_DIR` or `GIT_INDEX_FILE` would point git at the wrong
     /// repository, and everything else is none of git's business.
     private static let allowedNames: Set<String> = [
         "PATH", "SSH_AUTH_SOCK", "SSH_ASKPASS", "SSH_ASKPASS_REQUIRE", "GIT_ASKPASS", "GIT_SSH", "GIT_SSH_COMMAND",
@@ -15,8 +16,23 @@ public enum LoginEnvironment {
         "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "all_proxy", "no_proxy",
     ]
     private static let allowedPrefixes = ["GCM_"]
+    /// Never given to hooks: they would point git at another repository, or describe the capturing shell.
+    private static let hookExcludedNames: Set<String> = [
+        "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY",
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE", "PWD", "OLDPWD", "SHLVL", "_",
+    ]
 
-    /// Asks the user's login shell for its environment (with a time limit: a slow `.zshrc` must not stall the app).
+    /// The part of a captured environment that every git command runs with.
+    public static func forGit(_ captured: [String: String]) -> [String: String] {
+        captured.filter { allowedNames.contains($0.key) || allowedPrefixes.contains(where: $0.key.hasPrefix) }
+    }
+
+    /// The part of a captured environment that hooks run with.
+    public static func forHooks(_ captured: [String: String]) -> [String: String] {
+        captured.filter { !hookExcludedNames.contains($0.key) }
+    }
+
+    /// Asks the user's login shell for its whole environment (with a time limit: a slow `.zshrc` must not stall the app).
     /// Returns nothing when the shell cannot be run, times out or prints nothing recognizable.
     public static func capture(shell: String? = nil, timeout: TimeInterval = 8) -> [String: String] {
         let shell = shell ?? ProcessInfo.processInfo.environment["SHELL"] ?? "/bin/zsh"
@@ -51,31 +67,38 @@ public enum LoginEnvironment {
         var result: [String: String] = [:]
         for entry in text[begin.upperBound..<end.lowerBound].split(separator: "\0") {
             guard let equals = entry.firstIndex(of: "=") else { continue }
-            let name = String(entry[..<equals])
-            guard isAllowed(name) else { continue }
-            result[name] = String(entry[entry.index(after: equals)...])
+            result[String(entry[..<equals])] = String(entry[entry.index(after: equals)...])
         }
         return result
     }
-
-    private static func isAllowed(_ name: String) -> Bool {
-        allowedNames.contains(name) || allowedPrefixes.contains { name.hasPrefix($0) }
-    }
 }
 
-/// The captured terminal settings that every git command runs with.
+/// The captured terminal settings that git commands and hooks run with.
 public final class GitEnvironment: @unchecked Sendable {
     public static let shared = GitEnvironment()
 
     private let lock = NSLock()
-    private var values: [String: String] = [:]
+    private var gitValues: [String: String] = [:]
+    private var hookValues: [String: String] = [:]
 
+    /// What every git command runs with.
     public var current: [String: String] {
-        lock.withLock { values }
+        lock.withLock { gitValues }
     }
 
-    public func set(_ newValues: [String: String]) {
-        lock.withLock { values = newValues }
+    /// What commands that run hooks get on top.
+    public var hooks: [String: String] {
+        lock.withLock { hookValues }
+    }
+
+    /// Takes a whole captured environment and keeps from it what git and hooks each may see.
+    public func set(_ captured: [String: String]) {
+        let git = LoginEnvironment.forGit(captured)
+        let hooks = LoginEnvironment.forHooks(captured)
+        lock.withLock {
+            gitValues = git
+            hookValues = hooks
+        }
     }
 }
 
