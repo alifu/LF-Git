@@ -6,6 +6,7 @@ struct HooksPanelView: View {
     @State private var selectedID: Int?
 
     private static let height = 220.0
+    private static let minHeight = 90.0
     private static let bottomAnchor = "hook-output-bottom"
 
     private var runs: [HookRun] { repository.hooks.runs }
@@ -19,7 +20,7 @@ struct HooksPanelView: View {
             Divider()
             output
         }
-        .frame(height: Self.height)
+        .frame(minHeight: Self.minHeight, maxHeight: Self.height)
         .background(.theme(.surfaceRaised))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hook-output")

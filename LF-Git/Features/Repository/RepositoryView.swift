@@ -10,25 +10,24 @@ struct RepositoryView: View {
     @State private var messageText = ""
     @AppStorage(LayoutPreferences.changesKey) private var changesLayoutValue = ChangesLayout.default.rawValue
 
+    /// What the list and detail keep when the panels below would otherwise take the whole window.
+    private static let contentMinHeight: CGFloat = 200
+
     private var changesLayout: ChangesLayout { ChangesLayout(stored: changesLayoutValue) }
 
     var body: some View {
         HStack(spacing: 0) {
             SectionRail(repository: repository)
-            content
-                .safeAreaInset(edge: .bottom, spacing: 0) {
-                    VStack(spacing: Chrome.gutter) {
-                        if repository.showsHooksPanel {
-                            HooksPanelView(repository: repository)
-                                .lfCard()
-                        }
-                        if repository.showsLogPanel {
-                            LogPanelView(repository: repository)
-                                .lfCard()
-                        }
-                    }
-                    .padding([.leading, .trailing, .bottom], Chrome.gutter)
+            // The panels take their own space under the content. A safe-area inset would draw them over the
+            // split view's columns, which do not shrink for it.
+            VStack(spacing: 0) {
+                content
+                    .frame(minHeight: Self.contentMinHeight, maxHeight: .infinity)
+                if repository.showsHooksPanel || repository.showsLogPanel {
+                    bottomPanels
+                        .layoutPriority(1)
                 }
+            }
         }
         .background(.theme(.surfaceSunken))
         .toolbar { toolbarContent }
@@ -41,6 +40,20 @@ struct RepositoryView: View {
         .onDisappear { repository.stopWatching() }
         .modifier(RepositoryDialogs(repository: repository, app: app, promptText: $promptText, messageText: $messageText))
         .padding(.top, 1)
+    }
+
+    private var bottomPanels: some View {
+        VStack(spacing: Chrome.gutter) {
+            if repository.showsHooksPanel {
+                HooksPanelView(repository: repository)
+                    .lfCard()
+            }
+            if repository.showsLogPanel {
+                LogPanelView(repository: repository)
+                    .lfCard()
+            }
+        }
+        .padding([.leading, .trailing, .bottom], Chrome.gutter)
     }
 
     /// Changes in the Inline or Lanes layout owns the whole content area; everything else uses the split view.

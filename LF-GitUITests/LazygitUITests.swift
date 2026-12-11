@@ -272,6 +272,23 @@ final class LazygitUITests: GitUITestCase {
         XCTAssertTrue(item(app, "command-log").waitForExistence(timeout: 5), "the side menu opens the log panel")
     }
 
+    func testLogPanelSitsBelowTheContentWithoutCoveringIt() throws {
+        try commitHistory("base")
+        try write("base.txt", "edited\n")
+        let app = launch(appearance: "light")
+        XCTAssertTrue(item(app, "change-unstaged-base.txt").waitForExistence(timeout: 10))
+
+        item(app, "log-button").click()
+        let panel = item(app, "command-log")
+        XCTAssertTrue(panel.waitForExistence(timeout: 5))
+        attachScreenshot(app, named: "log-docked")
+
+        for id in ["changes-list", "commit-button"] {
+            let content = item(app, id).firstMatch
+            XCTAssertLessThanOrEqual(content.frame.maxY, panel.frame.minY, "\(id) ends above the log panel")
+        }
+    }
+
     func testChangesFoldersCollapseAndExpand() throws {
         try commitHistory("base")
         try FileManager.default.createDirectory(at: repository.appendingPathComponent("src"), withIntermediateDirectories: true)
