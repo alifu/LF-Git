@@ -1,0 +1,5 @@
+#!/bin/sh
+# A guardrail that logs a great deal and then rejects the commit.
+awk 'BEGIN { for (i = 1; i <= 20000; i++) print "guardrail: problem in file number " i }' >&2
+echo "guardrail: commit rejected" >&2
+exit 1

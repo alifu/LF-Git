@@ -451,7 +451,7 @@ final class LazygitUITests: GitUITestCase {
         cancel.click()
 
         XCTAssertTrue(waitUntil(timeout: 10) { !cancel.exists }, "the toolbar is idle again")
-        XCTAssertFalse(app.alerts.firstMatch.exists, "cancelling is not an error")
+        XCTAssertFalse(app.textViews["error-text"].exists, "cancelling is not an error")
     }
 
     func testCommandLogShowsTheGitCommands() throws {

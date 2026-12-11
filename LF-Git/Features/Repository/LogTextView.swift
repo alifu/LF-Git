@@ -21,12 +21,14 @@ nonisolated enum LogTextUpdate: Equatable {
 ///
 /// An AppKit text view because a SwiftUI `Text` lays out the whole string: hundreds of thousands of characters froze
 /// the window and could be left blank after switching apps. This one lays out only what is on screen
-/// (O(visible lines)) and follows the end while the user is there.
+/// (O(visible lines)) and, with `followsEnd`, stays at the end while the user is there.
 struct LogTextView: NSViewRepresentable {
     let text: String
     /// Names what `text` is. While it stays the same, `text` may only grow.
     var source = ""
     var isSubdued = false
+    /// On for output that is still arriving; off for a message to be read from the top.
+    var followsEnd = true
     var identifier = "log-text"
 
     final class Coordinator {
@@ -72,6 +74,6 @@ struct LogTextView: NSViewRepresentable {
         let isNewSource = shown.shownSource != source
         shown.shownBytes = text.utf8.count
         shown.shownSource = source
-        if wasAtEnd || isNewSource { view.scrollToEndOfDocument(nil) }
+        if followsEnd, wasAtEnd || isNewSource { view.scrollToEndOfDocument(nil) }
     }
 }
