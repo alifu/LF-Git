@@ -44,9 +44,9 @@ final class PushHooksUITests: GitUITestCase {
             add(XCTAttachment(string: "commits not on origin: \(ahead)\n\n\(app.debugDescription)"))
         }
         XCTAssertTrue(opened, "the hook panel opens inside LF-Git")
-        let output = panel.staticTexts.containing(NSPredicate(format: "value CONTAINS 'secret scan ok' OR label CONTAINS 'secret scan ok'")).firstMatch
+        let output = panel.textViews.matching(NSPredicate(format: "value CONTAINS 'secret scan ok'")).firstMatch
         XCTAssertTrue(output.waitForExistence(timeout: 20), "stdout and stderr of the hook both reach the panel")
-        let action = panel.staticTexts.containing(NSPredicate(
+        let action = panel.textViews.matching(NSPredicate(
             format: "value CONTAINS 'guardrail-in-terminal' AND value CONTAINS 'finished (exit 0)'")).firstMatch
         XCTAssertTrue(action.waitForExistence(timeout: 20), "the Terminal action ran inside the hook and its output is shown")
         let passed = panel.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Push passed' OR value BEGINSWITH 'Push passed'")).firstMatch
