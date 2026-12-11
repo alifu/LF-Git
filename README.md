@@ -1,16 +1,28 @@
 # LF-Git
 
-A native macOS merge tool and Git client for resolving conflicts in **files of any size**, from a Swift source file to an Xcode `project.pbxproj` with millions of lines.
+A native macOS **Git client** for everyday work in any repository, with a fast, VS Code-style **merge conflict resolver** for files of any size. Use it with every project you have: Swift, web, backend, docs, anything Git holds. Xcode `project.pbxproj` files get an extra semantic merge, but that is one feature among many, not the point.
 
-> **Status:** early development (v0.1.1). The C engine, the `lfgit` command line tool, the semantic `.pbxproj` merge and the macOS app, including a Git client, work. Releases ship as a prebuilt app (Homebrew cask or zip), so you do not need Xcode to use LF-Git; the formula that builds from source remains for contributors.
+> **Status:** v0.8 (active development). The app, the `lfgit` command line tool and the C engine work. Releases ship as a prebuilt app (Homebrew cask or zip), so you do not need Xcode to use LF-Git; the formula that builds from source remains for contributors.
 
-## Goals
+## Install
 
-- Resolve conflicts in **any text file** (Swift, JSON, YAML, `.strings`, lock files, `.pbxproj`, …), keeping encoding and line endings byte-exact.
-- Stay fast on huge files: memory-mapped, indexed, and streamed by a C11 engine.
-- VSCode-style resolution: **Accept Current / Accept Incoming / Accept Both / Edit**, with keyboard navigation.
-- Smart merge strategies, starting with a semantic `.pbxproj` 3-way merge that auto-resolves most project-file conflicts.
-- Light and dark mode, with a green theme (default; blue, purple, teal or orange can be picked in Settings) built on the [Atlassian Design color palette](https://atlassian.design/foundations/color/color-palette).
+```bash
+brew install --cask alifu/tap/lf-git
+```
+
+Then open **LF-Git**, pick a repository on the dashboard (or **Clone** one), and work as you would in any Git client. More ways to install, update and uninstall are under [More ways to install](#more-ways-to-install).
+
+## What you can do
+
+- **Daily Git:** stage whole files, hunks or single lines, commit and amend, branch, merge, rebase, stash, tag, cherry-pick, bisect, fetch, pull and push, from one window. Everything runs through your own `git`, so your credentials, SSH agent, hooks and signing behave as in a terminal.
+- **Clone and reopen:** the dashboard lists your recent repositories with a status chip each, clones an `https`/`ssh` address with progress (waiting and retrying when a VPN is down), and reopens the last repository at launch.
+- **Rewrite history safely:** reword, edit, squash, fixup, drop and reorder commits, reword below merges without a rebase, and **Undo** the last HEAD move from the reflog.
+- **See your history:** a commit graph, filters, and a diff with the **blame to its left**.
+- **Resolve conflicts:** Accept Current / Incoming / Both / Base or Edit, on files from a few lines to millions, with syntax colors for Swift, Objective-C/C, JSON, YAML, Markdown and Xcode projects.
+- **Watch your hooks:** the **hooks panel** shows live `pre-commit`, `commit-msg`, `pre-push` and other hook output, with your login-shell environment (`PATH`, tokens, SSH agent), and runs guardrails that would open Terminal inside the app.
+- **Know what happened:** a **log panel** for every git command, and an error dialog (a third of the screen tall, scrollable, with Copy) that stays responsive even when git prints a huge log.
+- **Make it yours:** light and dark mode, five accent colors, three layouts for Changes, two for Branches/History, custom commands and a command palette (⌘K).
+- **From the terminal:** `lfgit` resolves conflicts, installs as `git mergetool` and a merge driver, and opens a repository in the app.
 
 ## Screenshots
 
@@ -62,8 +74,8 @@ terminal, the **log panel** (⇧⌘L, or the terminal button in the side menu) s
 
 | Section | What you can do |
 |---|---|
-| **Changes** | Staged and unstaged files in **collapsible sections and folders** (or a flat list; expand/collapse all). **Space** stages or unstages the selected files, and in the diff the selected lines (or the whole file when none is selected); stage/unstage **hunks** (the button on the `@@` row) or **single lines** (click lines, ⇧/⌘-click for several; new files too), discard (lines too), commit, amend, skip hooks (remembered per repository), ignore a file (`.gitignore` or local exclude), stash one file, file history. Diff options: ignore whitespace, context size, rename detection |
-| **Branches** | **Local and remote branches in separate, collapsible groups** (remote names without `origin/`; folders for `feature/…` names; one group per remote when there are several), a **search box**, and a badge on each local branch with the commits to **pull (↓)** and **push (↑)** as of the last fetch. **Double-click** checks a branch out. The commit list, files, diff and blame are always shown: the newest commit of a branch is selected for you. Checkout, new, rename, delete (local and on the remote), merge (default / no-ff / ff-only / squash), rebase onto, reset (soft/mixed/hard), fast-forward from upstream, set/unset upstream, compare with the current branch |
+| **Changes** | Staged and unstaged files in **collapsible sections and folders** (or a flat list; expand/collapse all; collapsed folders stay collapsed when you switch sections and come back). **Space** stages or unstages the selected files, and in the diff the selected lines (or the whole file when none is selected); stage/unstage **hunks** (the button on the `@@` row) or **single lines** (click lines, ⇧/⌘-click for several; new files too), discard (lines too), commit, amend, skip hooks (remembered per repository), ignore a file (`.gitignore` or local exclude), stash one file, file history. Diff options: ignore whitespace, context size, rename detection |
+| **Branches** | **Local and remote branches in separate, collapsible groups** (the list keeps its place when you click a branch, however many there are) (remote names without `origin/`; folders for `feature/…` names; one group per remote when there are several), a **search box**, and a badge on each local branch with the commits to **pull (↓)** and **push (↑)** as of the last fetch. **Double-click** checks a branch out. The commit list, files, diff and blame are always shown: the newest commit of a branch is selected for you. Checkout, new, rename, delete (local and on the remote), merge (default / no-ff / ff-only / squash), rebase onto, reset (soft/mixed/hard), fast-forward from upstream, set/unset upstream, compare with the current branch |
 | **History** | Graph, filter by message/author/file, **reword, edit, squash, fixup, drop, move up/down**, amend an older commit with staged changes, fixup commits and autosquash, revert, **cherry-pick** (copy commits, paste on another branch), reset, detached checkout, branch/tag from a commit, **bisect**, compare any two commits, file history. The **diff has the blame to its left** (who last changed each line, as of that commit; the *Blame* checkbox hides it). Select lines of any diff and **⌘C** copies them as code (without the `+`/`-` column). Select lines of a commit's diff to apply them, revert them, or cut them out of the commit |
 | **Stash** | Stash all / with untracked / staged only / keep index, apply, pop, drop, rename, branch from stash, browse its diff |
 | **Tags** | Lightweight and annotated tags, push, delete (local and remote), checkout, branch from tag |
@@ -98,10 +110,12 @@ time:
 | ⚠ Failed: *action*: *reason* | what went wrong, with git's own message |
 
 Filter by **All · Git · Actions · Problems**, copy the lines shown, clear the log, hide it, and drag its top edge to
-resize it. It keeps the newest 500 lines per window.
+resize it. It keeps the newest 500 lines per window. When a command fails, the error opens in a dialog one third of the
+screen tall with a scrollable, selectable log and **Copy**; a very long error shows its start and its end, so the
+dialog never freezes.
 
 **Hooks panel:** when a push or commit runs one of the repository's hooks (`pre-push`; `pre-commit`,
-`prepare-commit-msg`, `commit-msg`, `post-commit`), a panel opens above the log with everything the hooks print,
+`prepare-commit-msg`, `commit-msg`, `post-commit`), a panel opens at the very bottom of the window, below the log and all other views, with everything the hooks print,
 live: their output and errors, a status (running, passed or failed, with the time), **Copy**, **Clear**, and a menu of
 the last 20 runs. Show or hide it from the command palette. Nothing opens when the repository has no such hook.
 
@@ -117,6 +131,7 @@ the last 20 runs. Show or hide it from the command palette. Nothing opens when t
 * **Skip hooks** (commit box): commits with `--no-verify`, also kept per repository. `prepare-commit-msg` and
   `post-commit` still run, as git always runs them, and still show in the panel.
 * Hooks get no keyboard input: a hook that waits for an answer fails instead of hanging. Colour codes are removed.
+* Hooks run with your **login-shell environment** (what `~/.zprofile` and `~/.zshrc` export: `PATH`, `nvm`/`pyenv`/`asdf` shims, tokens), so a check that works in your terminal works here. The output stays visible when you switch to another app and back, and stays fast for thousands of lines.
 
 **Custom commands:** put your own shell commands in `~/.config/lfgit/config.json`; they appear in the command
 palette and run in the repository (`$LFGIT_REPO`, `$LFGIT_BRANCH` are set):
@@ -132,7 +147,7 @@ palette and run in the repository (`$LFGIT_REPO`, `$LFGIT_BRANCH` are set):
 | **Commit author** (name, email; Account) | Writes `user.name` / `user.email` to your global `~/.gitconfig`, so commits from the app and from the terminal agree. Empty fields remove the entry; an email without `@` is refused |
 | **Verify SSL certificates** (Network) | `http.sslVerify`. On by default; switching it off shows a warning and applies to every https remote, so use it only for a server you trust |
 | **Git server accounts (token, password or LDAP)** (Account) | For a server that signs in with a **personal access token** (GitHub, GitLab, Bitbucket; enter the token as the password) or a company (LDAP) account, for example an internal GitLab behind a VPN: enter the server, your username and the password or token. The password is handed to git's own credential helper (the macOS keychain; `osxkeychain` is set up if you have no helper), never stored by the app, so fetch, pull and push work without a prompt. Remove an account to forget the password. A server with a private certificate authority may also need *Verify SSL certificates* off |
-| **Terminal environment** (Environment) | On by default. An app started from the Dock does not get what your shell exports, so a token login that works in a terminal can fail in the app (`gh auth` or `git-credential-manager` helpers not found, `GITHUB_TOKEN` or the SSH agent missing). The app asks your login shell once at launch (with an 8 s limit) and gives git your `PATH`, `SSH_AUTH_SOCK`, `GIT_ASKPASS`/`GIT_SSH_COMMAND`, `GH_TOKEN`/`GITHUB_TOKEN`/`GITLAB_TOKEN` and similar token variables, proxy variables and `GCM_*`. Nothing else is taken (never `GIT_DIR` and the like), and the values are never shown or logged. The section shows which `git` is used and which names were imported; **Reload** re-reads the shell |
+| **Terminal environment** (Environment) | On by default. An app started from the Dock does not get what your shell exports, so a token login that works in a terminal can fail in the app (`gh auth` or `git-credential-manager` helpers not found, `GITHUB_TOKEN` or the SSH agent missing). The app asks your login shell once at launch (with an 8 s limit) and gives git your `PATH`, `SSH_AUTH_SOCK`, `GIT_ASKPASS`/`GIT_SSH_COMMAND`, `GH_TOKEN`/`GITHUB_TOKEN`/`GITLAB_TOKEN` and similar token variables, proxy variables and `GCM_*`. Hooks get the whole login environment (except variables that point git at a repository, such as `GIT_DIR`); git itself gets only the list above. Values are never shown or logged. The section shows which `git` is used and which names were imported; **Reload** re-reads the shell |
 | **Run their Terminal actions inside LF-Git** (General › Hooks) | On by default. A guardrail hook that launches a check in Terminal gets it run inside the push or commit, with the output in the hooks panel (see above). Off: such hooks open Terminal as they would from a shell |
 | **Dark mode** / **Follow system appearance** (Theme) | Dark or light for the whole app, or follow macOS |
 | **Accent color** (Theme) | Green (default), Blue, Purple, Teal or Orange for buttons, the selected section/row and links; applies at once (the repository window is redrawn, so folders you had opened are closed again) |
@@ -265,7 +280,7 @@ python3 LFCore/Scripts/gen_theme.py --check  # CI: fail on drift or low contrast
 python3 LFCore/Scripts/gen_conflicts.py --lines 1000000 --conflicts 1000 --kind pbxproj --out big.generated.pbxproj
 ```
 
-## Install
+## More ways to install
 
 With [Homebrew](https://brew.sh) (no Xcode needed; this installs the prebuilt app and the `lfgit` tool):
 
