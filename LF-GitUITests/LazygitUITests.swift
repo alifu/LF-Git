@@ -287,6 +287,24 @@ final class LazygitUITests: GitUITestCase {
         XCTAssertTrue(item(app, "change-unstaged-src/a.txt").waitForExistence(timeout: 10), "expand all shows them again")
     }
 
+    func testCollapsedChangesFoldersStayCollapsedAfterVisitingAnotherSection() throws {
+        try commitHistory("base")
+        try FileManager.default.createDirectory(at: repository.appendingPathComponent("src"), withIntermediateDirectories: true)
+        try write("src/a.txt", "a\n")
+        let app = launch(appearance: "light")
+        XCTAssertTrue(item(app, "change-unstaged-src/a.txt").waitForExistence(timeout: 10))
+
+        app.buttons["changes-collapse-all"].click()
+        XCTAssertTrue(waitUntil { !self.item(app, "change-unstaged-src/a.txt").exists }, "collapse all hides the files")
+
+        item(app, "section-History").click()
+        XCTAssertTrue(item(app, "history-list").waitForExistence(timeout: 10))
+        item(app, "section-Changes").click()
+        XCTAssertTrue(item(app, "changes-list").waitForExistence(timeout: 10))
+
+        XCTAssertFalse(item(app, "change-unstaged-src/a.txt").waitForExistence(timeout: 2), "the folder is still closed")
+    }
+
     func testCancellingARunningFetch() throws {
         try commitHistory("base")
         try git("config", "core.sshCommand", "sleep 60 #")
