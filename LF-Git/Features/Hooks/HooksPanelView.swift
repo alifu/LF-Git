@@ -6,7 +6,7 @@ struct HooksPanelView: View {
     @State private var selectedID: Int?
 
     private static let height = 220.0
-    private static let bottomAnchor = "hook-output-bottom"
+    private static let minHeight = 90.0
 
     private var runs: [HookRun] { repository.hooks.runs }
     private var shown: HookRun? {
@@ -19,7 +19,7 @@ struct HooksPanelView: View {
             Divider()
             output
         }
-        .frame(height: Self.height)
+        .frame(minHeight: Self.minHeight, maxHeight: Self.height)
         .background(.theme(.surfaceRaised))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hook-output")
@@ -71,20 +71,14 @@ struct HooksPanelView: View {
     }
 
     private var output: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(outputText)
-                        .font(.system(.caption, design: .monospaced))
-                        .foregroundStyle(shown?.text.isEmpty ?? true ? .theme(.textSubtle) : .theme(.text))
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Color.clear.frame(height: 1).id(Self.bottomAnchor)
-                }
-                .padding(12)
-            }
-            .onChange(of: shown?.text.count) { proxy.scrollTo(Self.bottomAnchor) }
-        }
+        LogTextView(text: outputText, source: outputSource, isSubdued: shown?.text.isEmpty ?? true,
+                    identifier: "hook-output-text")
+    }
+
+    /// A run's output only grows; the messages shown instead of output are sources of their own.
+    private var outputSource: String {
+        guard let run = shown, !run.text.isEmpty else { return outputText }
+        return "run-\(run.id)"
     }
 
     private var outputText: String {

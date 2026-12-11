@@ -15,13 +15,12 @@ struct ContentView: View {
         .sheet(isPresented: Binding(get: { app.showsClone }, set: { app.showsClone = $0 })) {
             CloneSheet(app: app)
         }
-        .alert("Something went wrong", isPresented: Binding(
+        .sheet(isPresented: Binding(
             get: { app.errorMessage != nil },
             set: { if !$0 { app.errorMessage = nil } }
         )) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(app.errorMessage ?? "")
+            ErrorSheet(message: app.errorMessage ?? "", number: app.errorNumber)
+                .buttonStyle(.flat)
         }
     }
 }

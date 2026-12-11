@@ -158,3 +158,22 @@ struct FloatingPanelsTests {
         #expect(size == CGSize(width: 700 - FloatingPlacement.margin * 2, height: 627))
     }
 }
+
+@Suite("Changes folder keys")
+struct ChangeSidesKeyTests {
+    private static let stagedKeys = ["section:staged", "staged:src/"]
+    private static let unstagedKeys = ["section:unstaged", "unstaged:src/"]
+
+    @Test("a list with both sides owns every key")
+    func both() {
+        #expect((Self.stagedKeys + Self.unstagedKeys).allSatisfy(ChangeSides.both.owns))
+    }
+
+    @Test("a one-sided list leaves the other side's keys alone")
+    func oneSide() {
+        #expect(Self.stagedKeys.allSatisfy(ChangeSides.staged.owns))
+        #expect(!Self.unstagedKeys.contains(where: ChangeSides.staged.owns))
+        #expect(Self.unstagedKeys.allSatisfy(ChangeSides.unstaged.owns))
+        #expect(!Self.stagedKeys.contains(where: ChangeSides.unstaged.owns))
+    }
+}

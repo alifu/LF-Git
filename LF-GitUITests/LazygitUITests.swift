@@ -272,6 +272,137 @@ final class LazygitUITests: GitUITestCase {
         XCTAssertTrue(item(app, "command-log").waitForExistence(timeout: 5), "the side menu opens the log panel")
     }
 
+    func testLogPanelSitsBelowTheContentWithoutCoveringIt() throws {
+        try commitHistory("base")
+        try write("base.txt", "edited\n")
+        let app = launch(appearance: "light")
+        XCTAssertTrue(item(app, "change-unstaged-base.txt").waitForExistence(timeout: 10))
+
+        item(app, "log-button").click()
+        let panel = item(app, "command-log")
+        XCTAssertTrue(panel.waitForExistence(timeout: 5))
+        attachScreenshot(app, named: "log-docked")
+
+        for id in ["changes-list", "commit-button"] {
+            let content = item(app, id).firstMatch
+            XCTAssertLessThanOrEqual(content.frame.maxY, panel.frame.minY, "\(id) ends above the log panel")
+        }
+    }
+
+    func testClickingABranchAtTheBottomKeepsTheScrollPosition() throws {
+        try commitHistory("base")
+        for number in 100..<150 { try git("branch", "feature/task-\(number)") }
+        for number in 100..<150 { try git("branch", "topic-\(number)") }
+        let app = launch(appearance: "light")
+        showSection("Branches", in: app)
+        XCTAssertTrue(item(app, "branch-feature/task-100").waitForExistence(timeout: 15))
+
+        assertClickingKeepsPosition(app, list: "branches-list", rows: ["topic-145", "topic-147", "topic-143"])
+    }
+
+    func testClickingANestedBranchAtTheBottomKeepsTheScrollPosition() throws {
+        try commitHistory("base")
+        for folder in ["alpha", "beta", "gamma", "release"] {
+            for number in 100..<125 { try git("branch", "\(folder)/team/task-\(number)") }
+            try git("branch", "\(folder)/solo")
+        }
+        // Folders sort before branches, so `main` is the only row below the last folder.
+        let app = launch(appearance: "light")
+        showSection("Branches", in: app)
+        XCTAssertTrue(item(app, "branch-alpha/team/task-100").waitForExistence(timeout: 15))
+
+        assertClickingKeepsPosition(app, list: "branches-list",
+                                    rows: ["release/team/task-120", "release/team/task-123", "release/team/task-118"])
+    }
+
+    func testClickingARemoteBranchAtTheBottomKeepsTheScrollPosition() throws {
+        try commitHistory("base")
+        try git("remote", "add", "origin", "/nonexistent.git")
+        for number in 100..<160 { try git("update-ref", "refs/remotes/origin/feature/task-\(number)", "HEAD") }
+        let app = launch(appearance: "light")
+        showSection("Branches", in: app)
+        let toggle = item(app, "branches-remote-toggle").firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 15))
+        toggle.click()
+        XCTAssertTrue(item(app, "branch-origin/feature/task-100").waitForExistence(timeout: 10))
+
+        assertClickingKeepsPosition(app, list: "branches-remote-list",
+                                    rows: ["origin/feature/task-155", "origin/feature/task-157", "origin/feature/task-153"])
+    }
+
+    /// Rows of two heights (with and without an upstream) and a different history behind every branch.
+    private func makeMixedBranches() throws {
+        try commitHistory("base")
+        let tree = try git("rev-parse", "HEAD^{tree}")
+        for number in 100..<180 {
+            let commit = try git("commit-tree", tree, "-p", "HEAD", "-m", "work \(number)")
+            try git("branch", "topic-\(number)", commit)
+            if number % 3 == 0 { try git("branch", "--set-upstream-to=main", "topic-\(number)") }
+        }
+    }
+
+    func testClickingKeepsPositionWithRowsOfDifferentHeights() throws {
+        try makeMixedBranches()
+        let app = launch(appearance: "light", arguments: ["-layout.lists", "classic"])
+        showSection("Branches", in: app)
+        XCTAssertTrue(item(app, "branch-main").waitForExistence(timeout: 15))
+
+        assertClickingKeepsPosition(app, list: "branches-list", rows: ["topic-175", "topic-177", "topic-171"],
+                                    accuracy: Self.lessThanOneRow)
+    }
+
+    func testClickingKeepsPositionInTheThreeColumnLayout() throws {
+        try makeMixedBranches()
+        let app = launch(appearance: "light", arguments: ["-layout.lists", "threeColumn"])
+        showSection("Branches", in: app)
+        XCTAssertTrue(item(app, "branch-main").waitForExistence(timeout: 15))
+
+        assertClickingKeepsPosition(app, list: "branches-list", rows: ["topic-175", "topic-177", "topic-171"],
+                                    accuracy: Self.lessThanOneRow)
+    }
+
+    /// With rows of two heights the list corrects its height estimate on the first click and settles by a few
+    /// points. That is allowed; losing the place is not.
+    private static let lessThanOneRow: CGFloat = 40
+
+    func testBranchFoldersOpenAndClose() throws {
+        try commitHistory("base")
+        try git("branch", "feature/login")
+        let app = launch(appearance: "light")
+        showSection("Branches", in: app)
+        let branch = item(app, "branch-feature/login")
+        XCTAssertTrue(branch.waitForExistence(timeout: 15))
+        let folder = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH %@", "branch-folder-local:feature/")).firstMatch
+
+        folder.click()
+        XCTAssertTrue(waitUntil { !branch.exists }, "clicking the folder closes it")
+        folder.click()
+        XCTAssertTrue(branch.waitForExistence(timeout: 5), "clicking it again opens it")
+
+        item(app, "branches-collapse-all").firstMatch.click()
+        XCTAssertTrue(waitUntil { !branch.exists }, "collapse all hides the branch")
+        item(app, "branches-expand-all").firstMatch.click()
+        XCTAssertTrue(branch.waitForExistence(timeout: 5), "expand all shows it again")
+    }
+
+    private func assertClickingKeepsPosition(_ app: XCUIApplication, list: String, rows: [String], accuracy: CGFloat = 2) {
+        item(app, list).firstMatch.scroll(byDeltaX: 0, deltaY: -10_000)
+        let first = item(app, "branch-\(rows[0])").firstMatch
+        XCTAssertTrue(waitUntil { first.exists && first.isHittable }, "the bottom of the list is reached")
+        Thread.sleep(forTimeInterval: 1) // the scroll settles
+
+        for name in rows {
+            let target = item(app, "branch-\(name)").firstMatch
+            let before = target.frame.minY
+            target.click()
+            Thread.sleep(forTimeInterval: 1.5) // the branch's history loads, then the list would jump
+            attachScreenshot(app, named: "branch-clicked-\(name)")
+            XCTAssertTrue(target.exists && target.isHittable, "\(name) is still on screen")
+            XCTAssertEqual(target.frame.minY, before, accuracy: accuracy, "the list did not move after clicking \(name)")
+        }
+    }
+
     func testChangesFoldersCollapseAndExpand() throws {
         try commitHistory("base")
         try FileManager.default.createDirectory(at: repository.appendingPathComponent("src"), withIntermediateDirectories: true)
@@ -285,6 +416,24 @@ final class LazygitUITests: GitUITestCase {
 
         app.buttons["changes-expand-all"].click()
         XCTAssertTrue(item(app, "change-unstaged-src/a.txt").waitForExistence(timeout: 10), "expand all shows them again")
+    }
+
+    func testCollapsedChangesFoldersStayCollapsedAfterVisitingAnotherSection() throws {
+        try commitHistory("base")
+        try FileManager.default.createDirectory(at: repository.appendingPathComponent("src"), withIntermediateDirectories: true)
+        try write("src/a.txt", "a\n")
+        let app = launch(appearance: "light")
+        XCTAssertTrue(item(app, "change-unstaged-src/a.txt").waitForExistence(timeout: 10))
+
+        app.buttons["changes-collapse-all"].click()
+        XCTAssertTrue(waitUntil { !self.item(app, "change-unstaged-src/a.txt").exists }, "collapse all hides the files")
+
+        item(app, "section-History").click()
+        XCTAssertTrue(item(app, "history-list").waitForExistence(timeout: 10))
+        item(app, "section-Changes").click()
+        XCTAssertTrue(item(app, "changes-list").waitForExistence(timeout: 10))
+
+        XCTAssertFalse(item(app, "change-unstaged-src/a.txt").waitForExistence(timeout: 2), "the folder is still closed")
     }
 
     func testCancellingARunningFetch() throws {
@@ -302,7 +451,7 @@ final class LazygitUITests: GitUITestCase {
         cancel.click()
 
         XCTAssertTrue(waitUntil(timeout: 10) { !cancel.exists }, "the toolbar is idle again")
-        XCTAssertFalse(app.alerts.firstMatch.exists, "cancelling is not an error")
+        XCTAssertFalse(app.textViews["error-text"].exists, "cancelling is not an error")
     }
 
     func testCommandLogShowsTheGitCommands() throws {

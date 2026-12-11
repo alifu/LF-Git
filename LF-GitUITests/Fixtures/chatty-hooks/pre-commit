@@ -1,0 +1,8 @@
+#!/bin/sh
+# Prints far more than one screen, like a guardrail that logs every file it checks.
+i=1
+while [ $i -le 5000 ]; do
+    echo "guardrail: checked file number $i"
+    i=$((i + 1))
+done
+echo "guardrail: all checks passed"

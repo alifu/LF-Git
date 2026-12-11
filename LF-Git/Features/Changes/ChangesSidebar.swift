@@ -12,6 +12,11 @@ nonisolated enum ChangeSides: Sendable {
 
     var showsStaged: Bool { self != .unstaged }
     var showsUnstaged: Bool { self != .staged }
+
+    /// Whether a collapsed-state key (`section:staged`, `unstaged:src/`) belongs to a side this list shows.
+    func owns(_ key: String) -> Bool {
+        key == "section:staged" || key.hasPrefix("staged:") ? showsStaged : showsUnstaged
+    }
 }
 
 /// Staged and unstaged files as collapsible sections of folders, with the commit box underneath.
@@ -24,8 +29,6 @@ struct ChangesSidebar: View {
     var showsCommitBox = true
     @State private var discarding: [GitChange] = []
     @State private var picked: Set<ChangeSelection> = []
-    /// Sections and folders the user closed; everything is open by default.
-    @State private var collapsed: Set<String> = []
     @AppStorage("changes.showsTree") private var showsTree = true
 
     private var changes: ChangesModel { repository.changes }
@@ -40,10 +43,10 @@ struct ChangesSidebar: View {
                 }
                 .help(showsTree ? "Show every file in one flat list" : "Group the files by folder")
                 .accessibilityIdentifier("changes-tree-toggle")
-                Button { collapsed = [] } label: { Label("Expand All", systemImage: "chevron.down.2") }
+                Button { repository.collapsedChanges = repository.collapsedChanges.filter { !sides.owns($0) } } label: { Label("Expand All", systemImage: "chevron.down.2") }
                     .help("Open every section and folder")
                     .accessibilityIdentifier("changes-expand-all")
-                Button { collapsed = Set(allKeys) } label: { Label("Collapse All", systemImage: "chevron.up.2") }
+                Button { repository.collapsedChanges = repository.collapsedChanges.union(allKeys.filter(sides.owns)) } label: { Label("Collapse All", systemImage: "chevron.up.2") }
                     .help("Close every section and folder")
                     .accessibilityIdentifier("changes-collapse-all")
             }
@@ -113,7 +116,7 @@ struct ChangesSidebar: View {
         Section(isExpanded: expansion(key)) {
             if showsTree {
                 ChangeTreeRows(nodes: tree, isStaged: isStaged, repository: repository, app: app,
-                               discarding: $discarding, collapsed: $collapsed)
+                               discarding: $discarding, collapsed: Bindable(repository).collapsedChanges)
             } else {
                 CappedRows(items: list, id: { ChangeSelection(path: $0.path, staged: isStaged) }) { change in
                     ChangeRow(change: change, staged: isStaged, showsFolder: true, app: app, repository: repository, discarding: $discarding)
@@ -134,8 +137,8 @@ struct ChangesSidebar: View {
     }
 
     private func expansion(_ key: String) -> Binding<Bool> {
-        Binding(get: { !collapsed.contains(key) }, set: { open in
-            if open { collapsed.remove(key) } else { collapsed.insert(key) }
+        Binding(get: { !repository.collapsedChanges.contains(key) }, set: { open in
+            if open { repository.collapsedChanges.remove(key) } else { repository.collapsedChanges.insert(key) }
         })
     }
 

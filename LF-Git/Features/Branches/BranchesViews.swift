@@ -4,6 +4,8 @@ import SwiftUI
 /// Local and remote branches in separate panels, each with its own search box. The remote panel starts folded so a
 /// stray click lands on a local branch. Double-click checks a branch out; every other action is in the context menu.
 struct BranchesSidebar: View {
+    private static let indent: CGFloat = 14
+
     @Bindable var repository: RepositoryModel
     let app: AppModel
     @State private var localQuery = ""
@@ -117,8 +119,8 @@ struct BranchesSidebar: View {
     @ViewBuilder
     private var localRows: some View {
         if localSearchText.isEmpty {
-            BranchTreeRows(nodes: PathNode.build(locals, path: { $0.name }), keyPrefix: "local:", collapsed: $collapsed,
-                           row: { row($0, title: $1) })
+            treeRows(BranchListRow.tree(PathNode.build(locals, path: { $0.name }), keyPrefix: "local:",
+                                        collapsed: collapsed, itemID: \.id))
         } else {
             ForEach(locals) { branch in row(branch, title: branch.name).tag(branch.id) }
         }
@@ -181,18 +183,20 @@ struct BranchesSidebar: View {
             ForEach(remotes) { branch in row(branch, title: nameOnRemote(branch)).tag(branch.id) }
         } else if names.count == 1, let only = names.first {
             // One remote: its name would be the same word on every row, so the branches stand alone.
-            BranchTreeRows(nodes: PathNode.build(byRemote[only] ?? [], path: nameOnRemote), keyPrefix: "remote:\(only):",
-                           collapsed: $collapsed, row: { row($0, title: $1) })
+            treeRows(remoteTree(only, byRemote[only] ?? []))
         } else {
-            ForEach(names, id: \.self) { name in
-                DisclosureGroup(isExpanded: expansion("remote:\(name)")) {
-                    BranchTreeRows(nodes: PathNode.build(byRemote[name] ?? [], path: nameOnRemote), keyPrefix: "remote:\(name):",
-                                   collapsed: $collapsed, row: { row($0, title: $1) })
-                } label: {
-                    Label("\(name) · \(byRemote[name]?.count ?? 0)", systemImage: "externaldrive.connected.to.line.below")
+            treeRows(names.flatMap { name in
+                BranchListRow.group(key: "remote:\(name)", title: "\(name) · \(byRemote[name]?.count ?? 0)",
+                                    symbol: "externaldrive.connected.to.line.below", collapsed: collapsed) {
+                    remoteTree(name, byRemote[name] ?? [])
                 }
-            }
+            })
         }
+    }
+
+    private func remoteTree(_ remote: String, _ branches: [GitBranch]) -> [BranchListRow<GitBranch>] {
+        BranchListRow.tree(PathNode.build(branches, path: nameOnRemote), keyPrefix: "remote:\(remote):",
+                           collapsed: collapsed, itemID: \.id)
     }
 
     // MARK: - Rows and helpers
@@ -218,10 +222,36 @@ struct BranchesSidebar: View {
         BranchRow(branch: branch, title: title)
     }
 
-    private func expansion(_ key: String) -> Binding<Bool> {
-        Binding(get: { !collapsed.contains(key) }, set: { open in
-            if open { collapsed.remove(key) } else { collapsed.insert(key) }
-        })
+    private func treeRows(_ rows: [BranchListRow<GitBranch>]) -> some View {
+        ForEach(rows) { entry in
+            let indent = CGFloat(entry.depth) * Self.indent
+            switch entry.content {
+            case .item(let branch, let title):
+                // The extra step lines a branch up with the folder names, past their chevrons.
+                row(branch, title: title).padding(.leading, indent + Self.indent).tag(branch.id)
+            case .folder(let title, let symbol, let isOpen):
+                folderRow(key: entry.id, title: title, symbol: symbol, isOpen: isOpen)
+                    .padding(.leading, indent)
+                    .selectionDisabled()
+            }
+        }
+    }
+
+    private func folderRow(key: String, title: String, symbol: String, isOpen: Bool) -> some View {
+        Button { collapsed = collapsed.symmetricDifference([key]) } label: {
+            HStack(spacing: 6) {
+                Image(systemName: isOpen ? "chevron.down" : "chevron.right")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.theme(.textSubtle))
+                    .frame(width: 10)
+                Label(title, systemImage: symbol).lineLimit(1).truncationMode(.middle)
+                Spacer(minLength: 4)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(isOpen ? "Collapse" : "Expand") \(title)")
+        .accessibilityIdentifier("branch-folder-\(key)")
     }
 
     /// Every remote and folder, for "Collapse All". The remote panel itself keeps its own toggle.
@@ -280,39 +310,6 @@ private struct CurrentTargetRow: View {
         .background(.theme(.surfaceRaised))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("current-target")
-    }
-}
-
-/// Folders of branch names (`feature/login`) and the branches inside them, one level at a time.
-private struct BranchTreeRows<Row: View>: View {
-    let nodes: [PathNode<GitBranch>]
-    /// Distinguishes this tree's folders from another tree's in `collapsed`.
-    let keyPrefix: String
-    @Binding var collapsed: Set<String>
-    let row: (GitBranch, String) -> Row
-
-    var body: some View {
-        ForEach(nodes) { node in
-            if let branch = node.item {
-                row(branch, node.name).tag(branch.id)
-            } else {
-                DisclosureGroup(isExpanded: expansion(node)) {
-                    BranchTreeRows(nodes: node.children ?? [], keyPrefix: keyPrefix, collapsed: $collapsed, row: row)
-                } label: {
-                    Label(node.name, systemImage: "folder")
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                        .accessibilityIdentifier("branch-folder-\(node.id)")
-                }
-            }
-        }
-    }
-
-    private func expansion(_ node: PathNode<GitBranch>) -> Binding<Bool> {
-        let key = keyPrefix + node.id
-        return Binding(get: { !collapsed.contains(key) }, set: { open in
-            if open { collapsed.remove(key) } else { collapsed.insert(key) }
-        })
     }
 }
 

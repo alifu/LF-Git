@@ -6,7 +6,10 @@ import Observation
 @Observable
 final class AppModel {
     private(set) var repository: RepositoryModel?
-    var errorMessage: String?
+    var errorMessage: String? {
+        didSet { errorNumber += 1 }
+    }
+    private(set) var errorNumber = 0
     private var appliedLaunchArguments = false
     private static let recentsKey = "recentRepositories"
     private static let lastOpenedKey = "lastOpenedRepository"

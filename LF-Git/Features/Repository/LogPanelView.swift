@@ -21,7 +21,8 @@ struct LogPanelView: View {
             Divider()
             list
         }
-        .frame(height: height)
+        // The chosen height, or less when the window is too short for it.
+        .frame(minHeight: Self.heightRange.lowerBound, maxHeight: height)
         .background(.theme(.surfaceRaised))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("command-log")

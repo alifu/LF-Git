@@ -154,6 +154,9 @@ final class RepositoryModel {
     var reflogSelection: String?
     var worktreeSelection: String?
     var submoduleSelection: String?
+    /// Sections and folders closed in the Changes lists; everything is open by default. Kept here so it
+    /// outlives the list, which is rebuilt each time the user comes back to Changes.
+    var collapsedChanges: Set<String> = []
     /// First side of a comparison, chosen with "Select for Compare".
     var compareBase: GitCommit?
     /// The commit marked as bad / good for a bisect that has not started yet.
