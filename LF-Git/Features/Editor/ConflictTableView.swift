@@ -228,7 +228,6 @@ enum RowStyle {
     }
 
     static func text(for role: LineRole, line: Int, editor: EditorModel) -> NSAttributedString {
-        let font = EditorMetrics.codeFont
         func label(_ text: String) -> NSAttributedString {
             NSAttributedString(string: text, attributes: [.font: EditorMetrics.headerFont, .foregroundColor: NSColor.theme(.text)])
         }
@@ -245,18 +244,27 @@ enum RowStyle {
         default:
             break
         }
-        let text = editor.text(ofLine: line)
-        let attributed = NSMutableAttributedString(string: text, attributes: [.font: font, .foregroundColor: NSColor.theme(.text)])
-        for token in SyntaxHighlighter.tokens(in: text, language: editor.language) where token.range.upperBound <= attributed.length {
+        let attributed = highlighted(editor.text(ofLine: line), language: editor.language)
+        if let conflict = role.conflict, !isKept(role, choice: editor.choice(of: conflict)) {
+            dim(attributed)
+        }
+        return attributed
+    }
+
+    static func highlighted(_ text: String, language: SyntaxLanguage) -> NSMutableAttributedString {
+        let attributed = NSMutableAttributedString(string: text, attributes: [.font: EditorMetrics.codeFont, .foregroundColor: NSColor.theme(.text)])
+        for token in SyntaxHighlighter.tokens(in: text, language: language) where token.range.upperBound <= attributed.length {
             attributed.addAttribute(.foregroundColor, value: NSColor.theme(color(for: token.kind)),
                                     range: NSRange(location: token.range.lowerBound, length: token.range.count))
         }
-        if let conflict = role.conflict, !isKept(role, choice: editor.choice(of: conflict)) {
-            let range = NSRange(location: 0, length: attributed.length)
-            attributed.addAttribute(.foregroundColor, value: NSColor.theme(.text).withAlphaComponent(EditorMetrics.dimmedAlpha), range: range)
-            attributed.addAttribute(.strikethroughStyle, value: NSUnderlineStyle.single.rawValue, range: range)
-        }
         return attributed
+    }
+
+    /// Marks text the chosen resolution leaves out.
+    static func dim(_ attributed: NSMutableAttributedString) {
+        let range = NSRange(location: 0, length: attributed.length)
+        attributed.addAttribute(.foregroundColor, value: NSColor.theme(.text).withAlphaComponent(EditorMetrics.dimmedAlpha), range: range)
+        attributed.addAttribute(.strikethroughStyle, value: NSUnderlineStyle.single.rawValue, range: range)
     }
 
     private static func color(for kind: SyntaxToken.Kind) -> LFThemeToken {

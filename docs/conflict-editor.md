@@ -9,12 +9,31 @@
 | `EditorModel.swift` | per-conflict state: choice, custom text, focus, undo/redo, save |
 | `ConflictTableView.swift` | the table (`NSTableView`, one row per line) and its coordinator; double-click, ⌘C |
 | `ConflictCells.swift` | `EditorMetrics`, row views, the header row with the accept buttons |
+| `MergeStyle.swift` | which view is on (setting), `MergePane`, what "take this side" does to a choice |
+| `ThreePaneTableView.swift`, `ThreePaneCells.swift` | the JetBrains-style table: Current, Result, Incoming |
+| `ThreePaneLayout.swift` | which lines each row of the three panes shows |
 | `LineRole.swift` | what a line is: normal, marker, current/incoming/base body, resolved… |
 | `EditorView.swift` | toolbar (Current / Incoming / Both / Edit…, Open in Editor), compare sheet, save, Re-merge Project |
 | `EditConflictView.swift` | the Edit box: type, paste, copy a side, "Add to Result" |
 | `CompareView.swift`, `MinimapView.swift` | side-by-side compare, conflict map |
 | `SyntaxHighlighter.swift` | token colors for code lines |
 | `BinaryFileView.swift` (+ `BinaryPreview`, `BinaryVersion`) | binary conflicts |
+
+## Two views
+
+**Settings › General › Merge conflicts** picks one (`editor.mergeStyle`); the model, choices, undo and save are
+the same for both.
+
+* **VS Code** (default): one column, both sides stacked between the markers.
+* **JetBrains**: Current | Result | Incoming. *Accept ≫* / *≪ Accept* put a side in the result; taking the second
+  side adds it below the first. The result of an unresolved conflict is the common ancestor when the file has a
+  diff3 base, otherwise empty. The result is not typed into directly: *Edit* (or double-click) opens the Edit box.
+  Lines outside conflicts are the same in all three panes, because the app reads the file with markers, not the
+  two original versions. Sideways scrolling (trackpad, or ⇧ with a mouse wheel) moves all panes together.
+  ⌘C copies the lines of the pane last clicked.
+
+`ThreePaneLayout` works out rows from the conflict spans alone, so large files stay on demand. It is rebuilt
+when a choice changes, since the result can gain or lose lines.
 
 ## Choices
 
@@ -63,5 +82,5 @@ object with the C engine (`lf_pbx_merge`) — see [engine.md](engine.md).
 
 ## Tests
 
-`LF-GitTests/ConflictEditTests.swift`, `ModelTests.swift` (binary side, editor load), `LFCore/Tests/LFCoreTests/`
+`LF-GitTests/ConflictEditTests.swift`, `ThreePaneMergeTests.swift`, `ModelTests.swift` (binary side, editor load), `LFCore/Tests/LFCoreTests/`
 (`DocumentTests`, `PropertyTests`, `PbxprojMergeTests`), `LF-GitUITests/ConflictResolutionUITests.swift`.
