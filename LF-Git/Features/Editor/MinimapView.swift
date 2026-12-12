@@ -4,6 +4,17 @@ import SwiftUI
 /// Where the conflicts are in the file, coloured by state; click to jump.
 struct MinimapView: View {
     let editor: EditorModel
+    private let rowCount: Int
+    /// The table row of each conflict's header.
+    private let rows: [Int]
+
+    /// Without `rowCount` and `rows`, the table has one row per file line (the inline view).
+    init(editor: EditorModel, rowCount: Int? = nil, rows: [Int]? = nil) {
+        self.editor = editor
+        self.rowCount = rowCount ?? editor.lineCount
+        self.rows = rows ?? editor.spans.map { $0.openLine - 1 }
+    }
+
     static let width: CGFloat = 14
     private static let tickHeight: CGFloat = 3
 
@@ -12,11 +23,11 @@ struct MinimapView: View {
             Canvas { context, size in
                 _ = editor.revision // redraw when choices change
                 // Short files: ticks sit next to their rows. Long files: the whole file is scaled to fit.
-                let content = CGFloat(max(editor.lineCount, 1)) * EditorMetrics.rowHeight
+                let content = CGFloat(max(rowCount, 1)) * EditorMetrics.rowHeight
                 let scale = min(1, (size.height - Self.tickHeight) / content)
                 var lastY: CGFloat = -1
                 for span in editor.spans {
-                    let y = CGFloat(span.openLine - 1) * EditorMetrics.rowHeight * scale
+                    let y = CGFloat(rows[span.index]) * EditorMetrics.rowHeight * scale
                     if y - lastY < 1 && span.index != editor.focusedConflict { continue } // one tick per pixel row
                     lastY = y
                     let rect = CGRect(x: 2, y: y, width: size.width - 4, height: Self.tickHeight)
@@ -47,10 +58,9 @@ struct MinimapView: View {
     }
 
     private func jump(to y: CGFloat, height: CGFloat) {
-        let content = CGFloat(max(editor.lineCount, 1)) * EditorMetrics.rowHeight
+        let content = CGFloat(max(rowCount, 1)) * EditorMetrics.rowHeight
         let scale = min(1, (height - Self.tickHeight) / content)
-        let line = Int(y / max(scale, .leastNonzeroMagnitude) / EditorMetrics.rowHeight) + 1
-        let nearest = editor.spans.min { abs($0.openLine - line) < abs($1.openLine - line) }
-        editor.jump(to: nearest?.index)
+        let row = Int(y / max(scale, .leastNonzeroMagnitude) / EditorMetrics.rowHeight)
+        editor.jump(to: rows.indices.min { abs(rows[$0] - row) < abs(rows[$1] - row) })
     }
 }
