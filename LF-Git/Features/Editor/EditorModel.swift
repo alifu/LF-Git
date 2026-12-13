@@ -70,6 +70,8 @@ final class EditorModel {
     /// The text the user typed for each edited conflict (kept after switching to another choice, so Edit reopens it).
     private var customTexts: [Int: String] = [:]
     private var savedCustomTexts: [Int: String] = [:]
+    /// `customTexts` split into lines, for the three-pane view's rows.
+    private var customLines: [Int: [String]] = [:]
     private let usesCRLF: Bool
     private var undoStack: [Change] = []
     private var redoStack: [Change] = []
@@ -171,6 +173,45 @@ final class EditorModel {
         return text
     }
 
+    // MARK: - Three panes
+
+    func threePaneLayout() -> ThreePaneLayout {
+        ThreePaneLayout(lineCount: lineCount, spans: spans, results: spans.map { resultParts(of: $0) })
+    }
+
+    /// An unresolved conflict starts from the common ancestor, when the file records one.
+    private func resultParts(of span: ConflictSpan) -> [ThreePaneLayout.Part] {
+        let current = ThreePaneLayout.Part.lines(span.currentLines)
+        let incoming = ThreePaneLayout.Part.lines(span.incomingLines)
+        return switch choice(of: span.index) {
+        case .unresolved, .base: [.lines(span.baseLines)]
+        case .current: [current]
+        case .incoming: [incoming]
+        case .bothCurrentFirst: [current, incoming]
+        case .bothIncomingFirst: [incoming, current]
+        case .custom: [.custom(count: customLines[span.index]?.count ?? 0)]
+        }
+    }
+
+    func text(of source: ThreePaneLayout.Source) -> String {
+        switch source {
+        case .file(let line):
+            return text(ofLine: line)
+        case .custom(let conflict, let offset):
+            guard let lines = customLines[conflict], lines.indices.contains(offset) else { return "" }
+            let line = lines[offset]
+            return line.count > Self.maxDisplayedColumns ? String(line.prefix(Self.maxDisplayedColumns)) + "…" : line
+        }
+    }
+
+    /// The lines a custom text adds to the file (a final line terminator does not start another line).
+    private static func lines(of text: String) -> [String] {
+        var lines = text.replacingOccurrences(of: "\r\n", with: "\n")
+            .split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        if lines.last?.isEmpty == true { lines.removeLast() }
+        return lines
+    }
+
     /// Only the texts that are actually in use count (a custom text left behind by another choice does not).
     private func effectiveCustomTexts(_ choices: [LFChoice], _ texts: [Int: String]) -> [Int: String] {
         texts.filter { choices.indices.contains($0.key) && choices[$0.key] == .custom }
@@ -240,6 +281,7 @@ final class EditorModel {
                 if entry.to == .custom, let text = entry.toText {
                     try document.setCustom(entry.index, bytes: Array(fileText(text).utf8))
                     customTexts[entry.index] = text
+                    customLines[entry.index] = Self.lines(of: text)
                 } else {
                     try document.resolve(entry.index, as: entry.to)
                 }

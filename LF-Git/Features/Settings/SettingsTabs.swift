@@ -5,6 +5,8 @@ struct GeneralSettingsTab: View {
     @AppStorage(AppModel.reopenLastKey) private var reopensLastRepository = true
     @AppStorage(HookPreferences.terminalActionsKey) private var runsHookTerminalActionsInline = true
 
+    @AppStorage(MergeStyle.storageKey) private var mergeStyle = MergeStyle.inline.rawValue
+
     var body: some View {
         SettingsPage {
             SettingsCard("Startup", description: "What LF-Git does when it opens.") {
@@ -15,6 +17,16 @@ struct GeneralSettingsTab: View {
                 Toggle("Run their Terminal actions inside LF-Git", isOn: $runsHookTerminalActionsInline)
                     .help("The action runs in the hook and its output shows in the Hooks panel; no Terminal window opens.")
                     .accessibilityIdentifier("settings-hook-terminal-actions")
+            }
+            SettingsCard("Merge conflicts", description: "How the conflict editor shows a conflicted file.") {
+                Picker("Conflict view", selection: $mergeStyle) {
+                    ForEach(MergeStyle.allCases) { style in
+                        Text(style.title).tag(style.rawValue)
+                    }
+                }
+                .pickerStyle(.radioGroup)
+                .labelsHidden()
+                .accessibilityIdentifier("settings-merge-style")
             }
         }
     }

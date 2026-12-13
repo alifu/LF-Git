@@ -194,6 +194,28 @@ final class ConflictResolutionUITests: XCTestCase {
         attachScreenshot(app, named: "editor-dark")
     }
 
+    func testThreePaneViewTakesBothSides() throws {
+        for appearance in ["dark", "light"] {
+            let app = XCUIApplication()
+            app.launchArguments = ["--repo", repository.path, "-appearance", appearance, "-editor.mergeStyle", "threePane"]
+            app.launch()
+            let current = app.buttons["accept-current-0"]
+            XCTAssertTrue(current.waitForExistence(timeout: 10), "the current pane offers its side")
+            attachScreenshot(app, named: "three-pane-\(appearance)")
+            guard appearance == "light" else { app.terminate(); continue }
+
+            current.click()
+            XCTAssertTrue(app.staticTexts["All 1 resolved"].waitForExistence(timeout: 5))
+            app.buttons["accept-incoming-0"].click() // added below the current side
+            attachScreenshot(app, named: "three-pane-both")
+            app.buttons["save"].click()
+        }
+        let expected = "import Foundation\n\nlet greeting = \"hello from main\"\nlet greeting = \"hello from feature\"\nlet count = 1\n"
+        XCTAssertTrue(waitUntil {
+            (try? String(contentsOf: self.repository.appendingPathComponent("Sources/App.swift"), encoding: .utf8)) == expected
+        })
+    }
+
     // MARK: - Helpers
 
     /// Replaces the repository with one where every file conflicts: path -> (base, ours, theirs).

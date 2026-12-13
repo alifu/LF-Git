@@ -12,6 +12,7 @@ struct EditorView: View {
     @State private var editing: ComparedConflict?
     @State private var remergeMessage: String?
     @State private var confirmRemerge = false
+    @AppStorage(MergeStyle.storageKey) private var mergeStyle = MergeStyle.inline.rawValue
 
     struct ComparedConflict: Identifiable {
         let id: Int
@@ -22,10 +23,9 @@ struct EditorView: View {
             header
             Divider()
             HStack(spacing: 0) {
-                ConflictTableView(editor: editor, onCompare: { comparing = ComparedConflict(id: $0) },
-                                  onEdit: { editing = ComparedConflict(id: $0) })
+                conflicts
                 Divider()
-                MinimapView(editor: editor)
+                minimap
             }
         }
         .background(.theme(.background))
@@ -44,6 +44,26 @@ struct EditorView: View {
         } message: {
             Text("Re-merging rewrites the file from git's index; the resolutions you have not saved are lost.")
         }
+    }
+
+    private var style: MergeStyle { MergeStyle(stored: mergeStyle) }
+
+    @ViewBuilder
+    private var conflicts: some View {
+        let compare = { (id: Int) in comparing = ComparedConflict(id: id) }
+        let edit = { (id: Int) in editing = ComparedConflict(id: id) }
+        switch style {
+        case .inline: ConflictTableView(editor: editor, onCompare: compare, onEdit: edit)
+        case .threePane: ThreePaneTableView(editor: editor, onCompare: compare, onEdit: edit)
+        }
+    }
+
+    private var minimap: MinimapView {
+        guard style == .threePane else { return MinimapView(editor: editor) }
+        _ = editor.revision // the rows move when a resolution changes
+        let layout = editor.threePaneLayout()
+        return MinimapView(editor: editor, rowCount: layout.rowCount,
+                           rows: editor.spans.indices.map { layout.headerRow(of: $0) ?? 0 })
     }
 
     private var header: some View {
