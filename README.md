@@ -2,7 +2,7 @@
 
 A native macOS **Git client** for everyday work in any repository, with a fast, VS Code-style **merge conflict resolver** for files of any size. Use it with every project you have: Swift, web, backend, docs, anything Git holds. Xcode `project.pbxproj` files get an extra semantic merge, but that is one feature among many, not the point.
 
-> **Status:** v0.8 (active development). The app, the `lfgit` command line tool and the C engine work. Releases ship as a prebuilt app (Homebrew cask or zip), so you do not need Xcode to use LF-Git; the formula that builds from source remains for contributors.
+> **Status:** v0.9 (active development). The app, the `lfgit` command line tool and the C engine work. Releases ship as a prebuilt app (Homebrew cask or zip), so you do not need Xcode to use LF-Git; the formula that builds from source remains for contributors.
 
 ## Install
 
