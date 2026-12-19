@@ -7,8 +7,30 @@ struct GeneralSettingsTab: View {
 
     @AppStorage(MergeStyle.storageKey) private var mergeStyle = MergeStyle.inline.rawValue
 
+    @State private var language = AppLanguage.stored()
+    /// What the running app started with; a different choice needs a relaunch to show.
+    private static let languageAtLaunch = AppLanguage.stored()
+
     var body: some View {
         SettingsPage {
+            SettingsCard(String(localized: "Language"), description: String(localized: "The language LF-Git is shown in.")) {
+                Picker("Language", selection: $language) {
+                    ForEach(AppLanguage.allCases) { language in
+                        Text(language.title).tag(language)
+                    }
+                }
+                .pickerStyle(.radioGroup)
+                .labelsHidden()
+                .accessibilityIdentifier("settings-language")
+                .onChange(of: language) { _, chosen in chosen.store() }
+                if language != Self.languageAtLaunch {
+                    Text("Relaunch LF-Git to use this language.")
+                        .font(.callout)
+                        .foregroundStyle(.theme(.textSubtle))
+                    Button("Relaunch Now") { AppLanguage.relaunch() }
+                        .accessibilityIdentifier("settings-relaunch")
+                }
+            }
             SettingsCard(String(localized: "Startup"), description: String(localized: "What LF-Git does when it opens.")) {
                 Toggle("Reopen the last repository when the app starts", isOn: $reopensLastRepository)
                     .accessibilityIdentifier("settings-reopen-last")
