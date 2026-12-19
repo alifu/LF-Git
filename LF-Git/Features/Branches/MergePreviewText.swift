@@ -22,7 +22,7 @@ nonisolated enum MergePreviewText {
         do {
             return summary(of: try preview())
         } catch {
-            return String(localized: "Conflicts could not be checked: \(error)")
+            return String(localized: "Conflicts could not be checked: \(String(describing: error))")
         }
     }
 
