@@ -105,16 +105,37 @@ struct BranchContextMenu: View {
         case .fastForwardOnly: "Nothing happens unless \(currentName) can simply move forward to \(name)."
         case .squash: "The changes are staged on \(currentName) without a commit."
         }
-        confirmThen("Merge ‘\(name)’ into ‘\(currentName)’?", message: detail, confirmTitle: "Merge") {
-            act("Merging…") { try $0.mergeBranch(name, mode: mode) }
+        let title = "Merge ‘\(name)’ into ‘\(currentName)’?"
+        let run = { act("Merging…") { try $0.mergeBranch(name, mode: mode) } }
+        // A fast-forward cannot conflict.
+        guard mode != .fastForwardOnly else {
+            return confirmThen(title, message: detail, confirmTitle: "Merge", run)
+        }
+        confirmAfterPreview(title, message: detail, confirmTitle: "Merge", preview: { try $0.previewMerge(of: name) }, run)
+    }
+
+    /// Does the dry run first, then asks with its result in the message.
+    private func confirmAfterPreview(_ title: String, message: String, confirmTitle: String,
+                                     preview: @escaping @Sendable (GitClient) throws -> MergePreview,
+                                     _ run: @escaping () -> Void) {
+        guard !repository.isPreviewing else { return }
+        repository.isPreviewing = true
+        let client = repository.client
+        let head = repository.status.commitHash
+        Task {
+            defer { repository.isPreviewing = false }
+            let summary = await MergePreviewText.describe { try preview(client) }
+            // HEAD moved during the dry run: the question and its result are out of date.
+            guard repository.status.commitHash == head else { return }
+            confirmThen(title, message: "\(message)\n\n\(summary)", confirmTitle: confirmTitle, run)
         }
     }
 
     private func rebase() {
         let name = branch.name
-        confirmThen("Rebase ‘\(currentName)’ onto ‘\(name)’?",
-                    message: "The commits of \(currentName) are replayed on top of \(name), which rewrites them. Local edits are stashed and brought back.",
-                    confirmTitle: "Rebase") {
+        confirmAfterPreview("Rebase ‘\(currentName)’ onto ‘\(name)’?",
+                            message: "The commits of \(currentName) are replayed on top of \(name), which rewrites them. Local edits are stashed and brought back.",
+                            confirmTitle: "Rebase", preview: { try $0.previewRebase(onto: name) }) {
             act("Rebasing…") { try $0.rebase(onto: name) }
         }
     }

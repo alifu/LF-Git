@@ -242,6 +242,12 @@ struct ConflictsSidebar: View {
             }
         }
         .accessibilityIdentifier("conflicted-files")
+        .safeAreaInset(edge: .bottom) {
+            Button("Recorded Resolutions…") { repository.showsResolutions = true }
+                .buttonStyle(.borderless)
+                .padding(8)
+                .accessibilityIdentifier("recorded-resolutions")
+        }
     }
 }
 

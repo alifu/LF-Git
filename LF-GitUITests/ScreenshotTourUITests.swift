@@ -28,6 +28,15 @@ final class ScreenshotTourUITests: GitUITestCase {
         XCTAssertTrue(item(app, "branches-list").waitForExistence(timeout: 10))
         shot(app, "branches")
 
+        // The dry run shown before a merge.
+        item(app, "branch-feature/shout").rightClick()
+        app.menuItems["Merge into Current Branch…"].click()
+        app.menuItems["Merge"].firstMatch.click()
+        let dryRun = app.staticTexts.containing(NSPredicate(format: "value CONTAINS 'Dry run'")).firstMatch
+        XCTAssertTrue(dryRun.waitForExistence(timeout: 10))
+        shot(app, "merge-preview")
+        app.typeKey(.escape, modifierFlags: [])
+
         // History with blame beside the diff.
         showSection("History", in: app)
         XCTAssertTrue(item(app, "commit-Add the greeter").waitForExistence(timeout: 10))
@@ -73,6 +82,10 @@ final class ScreenshotTourUITests: GitUITestCase {
         let app = launch(appearance: "light")
         XCTAssertTrue(app.buttons["accept-current-0"].waitForExistence(timeout: 15))
         shot(app, "conflict")
+
+        item(app, "recorded-resolutions").click()
+        XCTAssertTrue(item(app, "rerere-enabled").waitForExistence(timeout: 10))
+        shot(app, "resolutions")
     }
 
     private func shot(_ app: XCUIApplication, _ name: String, window: String? = nil) {

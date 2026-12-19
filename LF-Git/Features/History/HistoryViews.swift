@@ -10,12 +10,30 @@ struct HistorySidebar: View {
 
     private var history: HistoryModel { repository.history }
 
-    enum FilterField: String, CaseIterable, Identifiable {
+    nonisolated enum FilterField: String, CaseIterable, Identifiable {
         case message = "Message"
         case author = "Author"
         case path = "File"
+        case changedText = "Changed text"
+        case changedPattern = "Changed regex"
 
         var id: String { rawValue }
+
+        func filter(for query: String) -> GitLogFilter {
+            let text = query.trimmingCharacters(in: .whitespaces)
+            var filter = GitLogFilter()
+            guard !text.isEmpty else { return filter }
+            switch self {
+            case .message: filter.message = text
+            case .author: filter.author = text
+            case .path:
+                filter.path = text
+                filter.followRenames = true
+            case .changedText: filter.changedText = text
+            case .changedPattern: filter.changedPattern = text
+            }
+            return filter
+        }
     }
 
     var body: some View {
@@ -78,18 +96,7 @@ struct HistorySidebar: View {
     }
 
     private func applyFilter() {
-        let text = query.trimmingCharacters(in: .whitespaces)
-        var filter = GitLogFilter()
-        if !text.isEmpty {
-            switch field {
-            case .message: filter.message = text
-            case .author: filter.author = text
-            case .path:
-                filter.path = text
-                filter.followRenames = true
-            }
-        }
-        history.filter = filter
+        history.filter = field.filter(for: query)
         Task { await history.reload() }
     }
 }

@@ -177,6 +177,9 @@ final class RepositoryModel {
     private(set) var hasPrePushHook = false
     var showsPalette = false
     var showsHelp = false
+    var showsResolutions = false
+    /// A merge or rebase dry run is running; further requests are ignored until its question is shown.
+    @ObservationIgnored var isPreviewing = false
     var section: RepositorySection = .changes
     private var hasChosenSection = false
     private var refreshGeneration = 0

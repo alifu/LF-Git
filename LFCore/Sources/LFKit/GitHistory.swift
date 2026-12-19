@@ -41,19 +41,26 @@ public struct GitLogFilter: Sendable, Equatable {
     public var author: String?
     /// Text in the commit message (plain text, not a pattern).
     public var message: String?
+    /// Commits that add or remove this text in a file (`git log -S`).
+    public var changedText: String?
+    /// Commits with an added or removed line matching this regular expression (`git log -G`).
+    public var changedPattern: String?
     /// Start from this branch/tag/commit instead of HEAD.
     public var revision: String?
     public var followRenames = false
     public var includeMerges = true
 
     public init(path: String? = nil, author: String? = nil, message: String? = nil, revision: String? = nil,
-                followRenames: Bool = false, includeMerges: Bool = true) {
+                followRenames: Bool = false, includeMerges: Bool = true, changedText: String? = nil,
+                changedPattern: String? = nil) {
         self.path = path
         self.author = author
         self.message = message
         self.revision = revision
         self.followRenames = followRenames
         self.includeMerges = includeMerges
+        self.changedText = changedText
+        self.changedPattern = changedPattern
     }
 
     public var isEmpty: Bool { self == GitLogFilter() }
@@ -75,6 +82,9 @@ extension GitClient {
         // Search text travels inside a single `--option=value` argument, so it can never be read as an option.
         if let author = filter.author, !author.isEmpty { arguments.append("--author=\(author)") }
         if let message = filter.message, !message.isEmpty { arguments += ["--grep=\(message)", "--fixed-strings", "--regexp-ignore-case"] }
+        // Attached to the option (`-Stext`), so this too can never be read as another option.
+        if let text = filter.changedText, !text.isEmpty { arguments.append("-S\(text)") }
+        if let pattern = filter.changedPattern, !pattern.isEmpty { arguments.append("-G\(pattern)") }
         if !filter.includeMerges { arguments.append("--no-merges") }
         if let revision = filter.revision {
             try requireName(revision, what: "revision")
