@@ -13,9 +13,9 @@ nonisolated enum BranchScope: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .all: "All"
-        case .local: "Local"
-        case .remote: "Remote"
+        case .all: String(localized: "All")
+        case .local: String(localized: "Local")
+        case .remote: String(localized: "Remote")
         }
     }
 
@@ -31,8 +31,8 @@ nonisolated struct CurrentTarget: Equatable, Sendable {
     let behind: Int
     let isDetached: Bool
 
-    var title: String { isDetached ? "Detached HEAD" : (branch ?? "No branch yet") }
-    var detail: String { upstream.map { "tracks \($0)" } ?? "no upstream" }
+    var title: String { isDetached ? String(localized: "Detached HEAD") : (branch ?? String(localized: "No branch yet")) }
+    var detail: String { upstream.map { String(localized: "tracks \($0)") } ?? String(localized: "no upstream") }
     var isInSync: Bool { ahead == 0 && behind == 0 }
 }
 

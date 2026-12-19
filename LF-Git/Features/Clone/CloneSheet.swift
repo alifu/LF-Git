@@ -105,7 +105,7 @@ struct CloneSheet: View {
     private var destinationSection: some View {
         Section("Where to put it") {
             HStack {
-                Text(model.parent?.path ?? "Choose a folder")
+                Text(model.parent?.path ?? String(localized: "Choose a folder"))
                     .foregroundStyle(model.parent == nil ? Color.theme(.textSubtle) : Color.theme(.text))
                     .lineLimit(1)
                     .truncationMode(.head)
@@ -159,7 +159,7 @@ struct CloneSheet: View {
         panel.canCreateDirectories = true
         panel.allowsMultipleSelection = false
         panel.prompt = "Choose"
-        panel.message = "Choose the folder that will contain the repository."
+        panel.message = String(localized: "Choose the folder that will contain the repository.")
         if panel.runModal() == .OK, let url = panel.url { model.chooseParent(url) }
     }
 

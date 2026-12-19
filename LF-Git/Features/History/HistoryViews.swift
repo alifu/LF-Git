@@ -19,6 +19,16 @@ struct HistorySidebar: View {
 
         var id: String { rawValue }
 
+        var title: String {
+            switch self {
+            case .message: String(localized: "Message")
+            case .author: String(localized: "Author")
+            case .path: String(localized: "File")
+            case .changedText: String(localized: "Changed text")
+            case .changedPattern: String(localized: "Changed regex")
+            }
+        }
+
         func filter(for query: String) -> GitLogFilter {
             let text = query.trimmingCharacters(in: .whitespaces)
             var filter = GitLogFilter()
@@ -66,7 +76,7 @@ struct HistorySidebar: View {
                     .help("Clear the filter")
                 }
                 Picker("Search in", selection: $field) {
-                    ForEach(FilterField.allCases) { Text($0.rawValue).tag($0) }
+                    ForEach(FilterField.allCases) { Text($0.title).tag($0) }
                 }
                 .labelsHidden()
                 .pickerStyle(.menu)
@@ -114,9 +124,9 @@ private struct SignatureBadge: View {
     private var title: String {
         let by = signature.signer.isEmpty ? "" : " · \(signature.signer)"
         return switch signature.status {
-        case .verified: "Verified" + by
-        case .unverified: "Signed, not verified" + by
-        case .bad: "Bad signature" + by
+        case .verified: String(localized: "Verified") + by
+        case .unverified: String(localized: "Signed, not verified") + by
+        case .bad: String(localized: "Bad signature") + by
         }
     }
 

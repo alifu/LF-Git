@@ -45,7 +45,7 @@ struct ChangesFloatingHost<Content: View>: View {
             }
         }
         if floating.showsEditor {
-            FloatingPanel(id: "commit-editor", title: "Commit Message", size: Self.editorSize, container: container,
+            FloatingPanel(id: "commit-editor", title: String(localized: "Commit Message"), size: Self.editorSize, container: container,
                           initialOffset: Self.editorStartOffset, onClose: { floating = floating.with(editor: false) }) {
                 CommitBox(repository: repository, app: app, isFloating: true)
                     .frame(maxHeight: .infinity, alignment: .top)
@@ -55,7 +55,7 @@ struct ChangesFloatingHost<Content: View>: View {
     }
 
     private var diffTitle: String {
-        repository.changes.selection?.staged == true ? "Staged Changes" : "Changes"
+        repository.changes.selection?.staged == true ? String(localized: "Staged Changes") : String(localized: "Changes")
     }
 }
 

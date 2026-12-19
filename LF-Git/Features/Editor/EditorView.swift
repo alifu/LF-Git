@@ -172,8 +172,8 @@ struct EditorView: View {
             do {
                 let outcome = try await repository.remergeProject(file.path)
                 remergeMessage = outcome.isClean
-                    ? "Merged cleanly (\(outcome.result.mergedObjectCount) objects combined) and staged."
-                    : "\(outcome.result.conflictCount) conflict(s) left; resolve them here."
+                    ? String(localized: "Merged cleanly (\(outcome.result.mergedObjectCount) objects combined) and staged.")
+                    : String(localized: "\(outcome.result.conflictCount) conflict(s) left; resolve them here.")
                 if !outcome.filesToReAdd.isEmpty {
                     remergeMessage! += "\n\nIf you keep \(outcome.filesToReAdd.joined(separator: ", ")), add it back to the project in Xcode."
                 }

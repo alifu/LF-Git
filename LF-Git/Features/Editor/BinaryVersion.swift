@@ -37,7 +37,7 @@ nonisolated struct BinaryVersion: Sendable, Equatable {
     /// "1200 × 800 px · 84 KB" for an image, "12 pages · 1.2 MB" for a PDF.
     var summary: String {
         switch kind {
-        case .missing: return "This side deleted the file"
+        case .missing: return String(localized: "This side deleted the file")
         case .image:
             guard let rep = image?.representations.first else { return sizeText }
             return "\(rep.pixelsWide) × \(rep.pixelsHigh) px · \(sizeText)"

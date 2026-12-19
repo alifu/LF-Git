@@ -56,6 +56,7 @@ private struct MessageEditorSheet: View {
                 .frame(minWidth: 480, minHeight: 200)
                 .overlay(RoundedRectangle(cornerRadius: 6).stroke(.theme(.border)))
                 .accessibilityIdentifier("message-editor")
+                .accessibilityLabel(edit.title)
             HStack {
                 Spacer()
                 Button("Cancel", role: .cancel, action: dismiss).keyboardShortcut(.cancelAction)
@@ -127,7 +128,7 @@ struct BisectBanner: View {
 #if DEBUG
 #Preview("Edit commit message") {
     @Previewable @State var text = "Fix the greeting\n\nLonger explanation of why."
-    MessageEditorSheet(edit: PendingMessageEdit(title: "Reword Commit", initialText: text, confirmTitle: "Reword", action: { _ in }),
+    MessageEditorSheet(edit: PendingMessageEdit(title: String(localized: "Reword Commit"), initialText: text, confirmTitle: String(localized: "Reword"), action: { _ in }),
                        text: $text, dismiss: {})
 }
 #endif

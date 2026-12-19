@@ -15,27 +15,27 @@ extension RepositoryModel {
 
     /// Asks for a name, then creates a branch at the current commit and switches to it.
     func requestNewBranch(app: AppModel) {
-        ask(PendingPrompt(title: "New Branch", message: "Created from the current commit and switched to.",
-                          placeholder: "Branch name", confirmTitle: "Create") { name in
+        ask(PendingPrompt(title: String(localized: "New Branch"), message: String(localized: "Created from the current commit and switched to."),
+                          placeholder: String(localized: "Branch name"), confirmTitle: String(localized: "Create")) { name in
             app.run { try await self.createBranch(name.trimmingCharacters(in: .whitespaces)) }
         })
     }
 
     /// Pulls. Merge and rebase change the branch in ways a fast-forward does not, so they say what will happen and wait for a yes.
     func requestPull(_ strategy: PullStrategy, app: AppModel) {
-        let branch = status.branch ?? "the current branch"
-        let upstream = status.upstream ?? "its upstream"
+        let branch = status.branch ?? String(localized: "the current branch")
+        let upstream = status.upstream ?? String(localized: "its upstream")
         switch strategy {
         case .fastForwardOnly:
             app.run { try await self.pull(.fastForwardOnly) }
         case .merge:
-            confirm(PendingConfirmation(title: "Pull and merge ‘\(upstream)’ into ‘\(branch)’?",
-                                        message: "Fetches \(upstream) and merges it into \(branch); a merge commit is created when the branches diverged.",
-                                        confirmTitle: "Pull and Merge", isDestructive: false) { app.run { try await self.pull(.merge) } })
+            confirm(PendingConfirmation(title: String(localized: "Pull and merge ‘\(upstream)’ into ‘\(branch)’?"),
+                                        message: String(localized: "Fetches \(upstream) and merges it into \(branch); a merge commit is created when the branches diverged."),
+                                        confirmTitle: String(localized: "Pull and Merge"), isDestructive: false) { app.run { try await self.pull(.merge) } })
         case .rebase:
-            confirm(PendingConfirmation(title: "Pull and rebase ‘\(branch)’ onto ‘\(upstream)’?",
-                                        message: "Fetches \(upstream) and replays the commits of \(branch) on top of it, which rewrites those commits.",
-                                        confirmTitle: "Pull and Rebase", isDestructive: false) { app.run { try await self.pull(.rebase) } })
+            confirm(PendingConfirmation(title: String(localized: "Pull and rebase ‘\(branch)’ onto ‘\(upstream)’?"),
+                                        message: String(localized: "Fetches \(upstream) and replays the commits of \(branch) on top of it, which rewrites those commits."),
+                                        confirmTitle: String(localized: "Pull and Rebase"), isDestructive: false) { app.run { try await self.pull(.rebase) } })
         }
     }
 
@@ -43,11 +43,11 @@ extension RepositoryModel {
     func requestPaste(app: AppModel) {
         let count = copiedCommits.count
         guard count > 0 else { return }
-        let branch = status.branch ?? "the current HEAD"
+        let branch = status.branch ?? String(localized: "the current HEAD")
         let list = copiedCommits.prefix(5).map { "• \($0.shortHash) \($0.subject)" }.joined(separator: "\n")
-        confirm(PendingConfirmation(title: "Cherry-pick \(count) commit\(count == 1 ? "" : "s") onto ‘\(branch)’?",
+        confirm(PendingConfirmation(title: count == 1 ? String(localized: "Cherry-pick \(count) commit onto ‘\(branch)’?") : String(localized: "Cherry-pick \(count) commits onto ‘\(branch)’?"),
                                     message: list + (count > 5 ? "\n… and \(count - 5) more" : ""),
-                                    confirmTitle: "Cherry-Pick", isDestructive: false) { app.run { try await self.pasteCopiedCommits() } })
+                                    confirmTitle: String(localized: "Cherry-Pick"), isDestructive: false) { app.run { try await self.pasteCopiedCommits() } })
     }
 
     // MARK: Cherry-pick clipboard
@@ -64,7 +64,7 @@ extension RepositoryModel {
     /// Cherry-picks the copied commits, oldest first, and empties the clipboard when it worked.
     func pasteCopiedCommits() async throws {
         let copied = copiedCommits
-        try await perform("Cherry-picking \(copied.count) commit\(copied.count == 1 ? "" : "s")…") { client, _ in
+        try await perform(copied.count == 1 ? String(localized: "Cherry-picking \(copied.count) commit…") : String(localized: "Cherry-picking \(copied.count) commits…")) { client, _ in
             try client.cherryPick(try client.sortedOldestFirst(copied))
         }
         copiedCommits = []
@@ -75,7 +75,7 @@ extension RepositoryModel {
     /// Moves HEAD back to where it was before the latest move (the same call redoes it).
     func undoHeadMove() async throws {
         let undone = ResultBox<String>()
-        try await perform("Undoing…") { client, _ in undone.value = try client.restorePreviousHead() }
+        try await perform(String(localized: "Undoing…")) { client, _ in undone.value = try client.restorePreviousHead() }
         undoneMessage = undone.value
     }
 

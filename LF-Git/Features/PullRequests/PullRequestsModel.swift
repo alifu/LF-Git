@@ -48,14 +48,14 @@ final class PullRequestsModel {
     func load() async {
         requests = []
         guard target != nil else {
-            message = "No remote has an account. Add an access token for its server under Settings › Account."
+            message = String(localized: "No remote has an account. Add an access token for its server under Settings › Account.")
             return
         }
         await attempt {
             let service = try await self.service()
             requests = try await service.list()
             defaultBranch = try await service.defaultBranch()
-            message = requests.isEmpty ? "No open \(service.kind.requestName)s." : nil
+            message = requests.isEmpty ? String(localized: "No open \(service.kind.requestName)s.") : nil
         }
     }
 
@@ -67,7 +67,7 @@ final class PullRequestsModel {
     func checkout(_ request: PullRequest) async throws {
         guard let target else { return }
         let remote = target.remote, kind = target.kind
-        try await repository.perform("Checking out #\(request.number)…", cancellable: true) { client, token in
+        try await repository.perform(String(localized: "Checking out #\(String(request.number))…"), cancellable: true) { client, token in
             try client.checkoutPullRequest(request.number, on: kind, remote: remote, cancellation: token)
         }
     }
@@ -76,7 +76,7 @@ final class PullRequestsModel {
     @discardableResult
     func create(title: String, body: String, base: String) async -> Bool {
         guard let target, repository.status.branch != nil else {
-            message = "Switch to a branch first."
+            message = String(localized: "Switch to a branch first.")
             return false
         }
         var created = false
@@ -85,13 +85,13 @@ final class PullRequestsModel {
             try await repository.push()
             let prefix = target.remote + "/"
             guard let upstream = repository.status.upstream, upstream.hasPrefix(prefix) else {
-                message = "This branch does not push to \(target.remote)."
+                message = String(localized: "This branch does not push to \(target.remote).")
                 return
             }
             let number = try await service.create(from: String(upstream.dropFirst(prefix.count)), into: base,
                                                   title: title, body: body)
             requests = try await service.list()
-            message = "Created #\(number)."
+            message = String(localized: "Created #\(String(number)).")
             created = true
         }
         return created

@@ -14,7 +14,7 @@ nonisolated enum ErrorText {
         guard text.utf8.count > limit else { return text }
         let count = text.count
         guard count > limit else { return text }
-        return "\(text.prefix(headLimit))\n\n… \(count - limit) characters left out (Copy gives everything) …\n\n\(text.suffix(tailLimit))"
+        return String(localized: "\(text.prefix(headLimit))\n\n… \(String(count - limit)) characters left out (Copy gives everything) …\n\n\(text.suffix(tailLimit))")
     }
 }
 
@@ -61,6 +61,6 @@ struct ErrorSheet: View {
 
 #if DEBUG
 #Preview("Error") {
-    ErrorSheet(message: "git push failed (exit 1):\nremote rejected the branch", number: 1)
+    ErrorSheet(message: String(localized: "git push failed (exit 1):\nremote rejected the branch"), number: 1)
 }
 #endif

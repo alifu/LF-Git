@@ -73,7 +73,20 @@ struct LFSView: View {
             Spacer()
             Text(verbatim: lock.isMine ? "locked by you" : "locked by \(lock.owner)")
                 .font(.caption).foregroundStyle(.theme(lock.isMine ? .textSubtle : .warning))
-            if lock.isMine { Button("Unlock") { change { try $0.unlock(lock.path) } }.disabled(isWorking) }
+            if lock.isMine {
+                Button("Unlock") { change { try $0.unlock(lock.path) } }.disabled(isWorking)
+                    .accessibilityLabel(String(localized: "Unlock \(lock.path)"))
+            } else {
+                // Reachable without a right click, but still out of the way and confirmed.
+                Menu {
+                    Button("Force Unlock…", role: .destructive) { forcing = lock }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                .accessibilityLabel(String(localized: "More actions for \(lock.path)"))
+            }
         }
         // Releasing somebody else's lock is deliberately out of the way.
         .contextMenu { if !lock.isMine { Button("Force Unlock…", role: .destructive) { forcing = lock } } }
@@ -87,6 +100,7 @@ struct LFSView: View {
                 .font(.caption).foregroundStyle(.theme(.textSubtle))
             if !locks.contains(where: { $0.path == file.path }) {
                 Button("Lock") { change { try $0.lock(file.path) } }.disabled(isWorking)
+                    .accessibilityLabel(String(localized: "Lock \(file.path)"))
             }
         }
     }

@@ -32,7 +32,7 @@ struct StashSidebar: View {
                 }
             }
             .listStyle(.sidebar)
-            .emptyOverlay(repository.stashes.isEmpty, "No stashes", symbol: "tray")
+            .emptyOverlay(repository.stashes.isEmpty, String(localized: "No stashes"), symbol: "tray")
             .accessibilityIdentifier("stash-list")
         }
         .onChange(of: repository.stashSelection, initial: true) { show() }
@@ -52,14 +52,14 @@ struct StashSidebar: View {
 
     @ViewBuilder
     private func menu(for stash: GitStash) -> some View {
-        Button("Apply") { act("Applying stash…") { try $0.stashApply(stash) } }
-        Button("Pop (Apply and Drop)") { act("Popping stash…") { try $0.stashPop(stash) } }
+        Button("Apply") { act(String(localized: "Applying stash…")) { try $0.stashApply(stash) } }
+        Button("Pop (Apply and Drop)") { act(String(localized: "Popping stash…")) { try $0.stashPop(stash) } }
         Button("New Branch from Stash…") { branch(from: stash) }
         Button("Rename…") { rename(stash) }
         Divider()
         Button("Drop…", role: .destructive) {
-            repository.confirm(PendingConfirmation(title: "Drop “\(stash.message)”?", message: "The stashed changes are deleted.",
-                                                   confirmTitle: "Drop Stash") { act("Dropping stash…") { try $0.stashDrop(stash) } })
+            repository.confirm(PendingConfirmation(title: String(localized: "Drop “\(stash.message)”?"), message: String(localized: "The stashed changes are deleted."),
+                                                   confirmTitle: String(localized: "Drop Stash")) { act(String(localized: "Dropping stash…")) { try $0.stashDrop(stash) } })
         }
     }
 
@@ -74,9 +74,9 @@ struct StashSidebar: View {
     }
 
     private func stash(_ options: Options) {
-        repository.ask(PendingPrompt(title: "Stash Changes", message: "A name helps you find it later (optional).",
-                                     placeholder: "Message", confirmTitle: "Stash") { message in
-            act("Stashing…") {
+        repository.ask(PendingPrompt(title: String(localized: "Stash Changes"), message: String(localized: "A name helps you find it later (optional)."),
+                                     placeholder: String(localized: "Message"), confirmTitle: String(localized: "Stash")) { message in
+            act(String(localized: "Stashing…")) {
                 try $0.stashPush(message: message.trimmingCharacters(in: .whitespaces), includeUntracked: options.includeUntracked,
                                  stagedOnly: options.stagedOnly, keepIndex: options.keepIndex)
             }
@@ -84,16 +84,16 @@ struct StashSidebar: View {
     }
 
     private func rename(_ stash: GitStash) {
-        repository.ask(PendingPrompt(title: "Rename Stash", message: "", placeholder: "Message", initialText: stash.message,
-                                     confirmTitle: "Rename") { name in
-            act("Renaming stash…") { try $0.stashRename(stash, to: name) }
+        repository.ask(PendingPrompt(title: String(localized: "Rename Stash"), message: "", placeholder: String(localized: "Message"), initialText: stash.message,
+                                     confirmTitle: String(localized: "Rename")) { name in
+            act(String(localized: "Renaming stash…")) { try $0.stashRename(stash, to: name) }
         })
     }
 
     private func branch(from stash: GitStash) {
-        repository.ask(PendingPrompt(title: "New Branch from Stash", message: "The stash is applied on the new branch and dropped.",
-                                     placeholder: "Branch name", confirmTitle: "Create") { name in
-            act("Creating branch…") { try $0.stashBranch(name.trimmingCharacters(in: .whitespaces), from: stash) }
+        repository.ask(PendingPrompt(title: String(localized: "New Branch from Stash"), message: String(localized: "The stash is applied on the new branch and dropped."),
+                                     placeholder: String(localized: "Branch name"), confirmTitle: String(localized: "Create")) { name in
+            act(String(localized: "Creating branch…")) { try $0.stashBranch(name.trimmingCharacters(in: .whitespaces), from: stash) }
         })
     }
 }
@@ -102,11 +102,11 @@ struct StashSidebar: View {
 struct CommitViewerDetail: View {
     let repository: RepositoryModel
     let app: AppModel
-    var emptyTitle = "Select an item"
+    var emptyTitle = String(localized: "Select an item")
 
     var body: some View {
         if repository.commitViewer.selectedCommit == nil {
-            EmptyPane(emptyTitle, symbol: "doc.text.magnifyingglass", message: "Its changes show here.")
+            EmptyPane(emptyTitle, symbol: "doc.text.magnifyingglass", message: String(localized: "Its changes show here."))
                 .background(DotGridBackground())
         } else {
             HistoryDetailView(repository: repository, app: app, model: repository.commitViewer)

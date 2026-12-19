@@ -25,31 +25,31 @@ struct RemotesSidebar: View {
                 }
             }
             .listStyle(.sidebar)
-            .emptyOverlay(repository.remotes.isEmpty, "No remotes", symbol: "externaldrive")
+            .emptyOverlay(repository.remotes.isEmpty, String(localized: "No remotes"), symbol: "externaldrive")
             .accessibilityIdentifier("remotes-list")
         }
     }
 
     @ViewBuilder
     private func menu(for remote: GitRemote) -> some View {
-        Button("Fetch") { remoteAct("Fetching \(remote.name)…") { try $0.fetchRemote(remote.name, cancellation: $1) } }
-        Button("Prune Stale Branches") { remoteAct("Pruning \(remote.name)…") { try $0.pruneRemote(remote.name, cancellation: $1) } }
+        Button("Fetch") { remoteAct(String(localized: "Fetching \(remote.name)…")) { try $0.fetchRemote(remote.name, cancellation: $1) } }
+        Button("Prune Stale Branches") { remoteAct(String(localized: "Pruning \(remote.name)…")) { try $0.pruneRemote(remote.name, cancellation: $1) } }
         Divider()
         Button("Edit URL…") {
-            repository.ask(PendingPrompt(title: "URL of \(remote.name)", message: "", placeholder: "https://…", initialText: remote.fetchURL,
-                                         confirmTitle: "Save") { url in
-                act("Updating remote…") { try $0.setRemoteURL(remote.name, url: url.trimmingCharacters(in: .whitespaces)) }
+            repository.ask(PendingPrompt(title: String(localized: "URL of \(remote.name)"), message: "", placeholder: String(localized: "https://…"), initialText: remote.fetchURL,
+                                         confirmTitle: String(localized: "Save")) { url in
+                act(String(localized: "Updating remote…")) { try $0.setRemoteURL(remote.name, url: url.trimmingCharacters(in: .whitespaces)) }
             })
         }
         Button("Rename…") {
-            repository.ask(PendingPrompt(title: "Rename \(remote.name)", message: "", placeholder: "Name", initialText: remote.name,
-                                         confirmTitle: "Rename") { name in
-                act("Renaming remote…") { try $0.renameRemote(remote.name, to: name.trimmingCharacters(in: .whitespaces)) }
+            repository.ask(PendingPrompt(title: String(localized: "Rename \(remote.name)"), message: "", placeholder: String(localized: "Name"), initialText: remote.name,
+                                         confirmTitle: String(localized: "Rename")) { name in
+                act(String(localized: "Renaming remote…")) { try $0.renameRemote(remote.name, to: name.trimmingCharacters(in: .whitespaces)) }
             })
         }
         Button("Remove…", role: .destructive) {
-            repository.confirm(PendingConfirmation(title: "Remove remote \(remote.name)?", message: "Its remote-tracking branches are deleted locally. The remote repository itself is untouched.",
-                                                   confirmTitle: "Remove") { act("Removing remote…") { try $0.removeRemote(remote.name) } })
+            repository.confirm(PendingConfirmation(title: String(localized: "Remove remote \(remote.name)?"), message: String(localized: "Its remote-tracking branches are deleted locally. The remote repository itself is untouched."),
+                                                   confirmTitle: String(localized: "Remove")) { act(String(localized: "Removing remote…")) { try $0.removeRemote(remote.name) } })
         }
         Divider()
         Button("Copy URL") { Clipboard.copy(remote.fetchURL) }
@@ -64,11 +64,11 @@ struct RemotesSidebar: View {
     }
 
     private func addRemote() {
-        repository.ask(PendingPrompt(title: "Add Remote", message: "Name, for example origin or upstream.", placeholder: "Name",
-                                     confirmTitle: "Next") { name in
+        repository.ask(PendingPrompt(title: String(localized: "Add Remote"), message: String(localized: "Name, for example origin or upstream."), placeholder: String(localized: "Name"),
+                                     confirmTitle: String(localized: "Next")) { name in
             let name = name.trimmingCharacters(in: .whitespaces)
-            repository.ask(PendingPrompt(title: "URL of \(name)", message: "", placeholder: "https://… or git@…", confirmTitle: "Add") { url in
-                act("Adding remote…") { try $0.addRemote(name, url: url.trimmingCharacters(in: .whitespaces)) }
+            repository.ask(PendingPrompt(title: String(localized: "URL of \(name)"), message: "", placeholder: String(localized: "https://… or git@…"), confirmTitle: String(localized: "Add")) { url in
+                act(String(localized: "Adding remote…")) { try $0.addRemote(name, url: url.trimmingCharacters(in: .whitespaces)) }
             })
         })
     }
@@ -104,11 +104,11 @@ struct RemotesDetail: View {
                                   identifier: "remote-branch-\(branch.name)")
                             .contextMenu { BranchContextMenu(repository: repository, app: app, branch: branch) }
                     }
-                    .emptyOverlay(branches.isEmpty, "No fetched branches", symbol: "cloud")
+                    .emptyOverlay(branches.isEmpty, String(localized: "No fetched branches"), symbol: "cloud")
                 }
             } else {
-                EmptyPane("Select a remote", symbol: "externaldrive.connected.to.line.below",
-                          message: "Choose a remote to see its fetched branches.")
+                EmptyPane(String(localized: "Select a remote"), symbol: "externaldrive.connected.to.line.below",
+                          message: String(localized: "Choose a remote to see its fetched branches."))
                     .background(DotGridBackground())
             }
         }

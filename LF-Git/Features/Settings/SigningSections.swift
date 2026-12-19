@@ -52,9 +52,10 @@ struct SSHKeysSection: View {
                     Spacer()
                     Button("Copy Public Key") {
                         Clipboard.copy(key.publicKey)
-                        message = "Copied. Paste it in your server's SSH key settings."
+                        message = String(localized: "Copied. Paste it in your server's SSH key settings.")
                     }
                     Button("Add to Agent") { addToAgent(key) }
+                        .accessibilityLabel(String(localized: "Add \(key.name) to Agent"))
                         .help("Uses the passphrase below, and keeps it in your keychain")
                         .disabled(isWorking)
                 }
@@ -73,14 +74,14 @@ struct SSHKeysSection: View {
 
     private func generate() {
         let name = name, comment = comment, passphrase = passphrase
-        perform("Made \(name). Copy the public key to your server, then add it to the agent.") { store in
+        perform(String(localized: "Made \(name). Copy the public key to your server, then add it to the agent.")) { store in
             try store.generate(name: name, comment: comment, passphrase: passphrase)
         }
     }
 
     private func addToAgent(_ key: SSHKey) {
         let passphrase = passphrase
-        perform("Added \(key.name) to the agent.") { store in try store.addToAgent(key.name, passphrase: passphrase) }
+        perform(String(localized: "Added \(key.name) to the agent.")) { store in try store.addToAgent(key.name, passphrase: passphrase) }
     }
 
     private func perform(_ success: String, _ work: @escaping @Sendable (SSHKeys) throws -> Void) {

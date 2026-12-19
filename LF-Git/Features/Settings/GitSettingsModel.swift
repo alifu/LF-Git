@@ -47,7 +47,7 @@ final class GitSettingsModel {
         do {
             try current.save(configFile: configFile)
             saved = current
-            message = "Saved to ~/.gitconfig"
+            message = String(localized: "Saved to ~/.gitconfig")
             isError = false
         } catch {
             report(error)

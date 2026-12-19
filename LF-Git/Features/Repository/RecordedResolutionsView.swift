@@ -53,6 +53,7 @@ struct RecordedResolutionsView: View {
             // Git still needs the entry of a conflict that is being resolved.
             Button("Forget…") { forgetting = entry }
                 .disabled(isChanging || !entry.isResolved)
+                .accessibilityLabel(String(localized: "Forget the resolution of \(entry.date.formatted(date: .abbreviated, time: .shortened))"))
         }
     }
 

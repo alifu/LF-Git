@@ -37,6 +37,21 @@ enum RepositorySection: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    var title: String {
+        switch self {
+        case .changes: String(localized: "Changes")
+        case .branches: String(localized: "Branches")
+        case .history: String(localized: "History")
+        case .stash: String(localized: "Stash")
+        case .tags: String(localized: "Tags")
+        case .remotes: String(localized: "Remotes")
+        case .reflog: String(localized: "Reflog")
+        case .worktrees: String(localized: "Worktrees")
+        case .submodules: String(localized: "Submodules")
+        case .conflicts: String(localized: "Conflicts")
+        }
+    }
+
     var symbol: String {
         switch self {
         case .changes: "plus.forwardslash.minus"
@@ -383,39 +398,39 @@ final class RepositoryModel {
     }
 
     func switchBranch(_ name: String) async throws {
-        try await perform("Switching to \(name)…") { client, _ in try client.switchBranch(name) }
+        try await perform(String(localized: "Switching to \(name)…")) { client, _ in try client.switchBranch(name) }
     }
 
     func createBranch(_ name: String, from startPoint: String? = nil) async throws {
-        try await perform("Creating \(name)…") { client, _ in try client.createBranch(name, from: startPoint) }
+        try await perform(String(localized: "Creating \(name)…")) { client, _ in try client.createBranch(name, from: startPoint) }
     }
 
     func deleteBranch(_ name: String, force: Bool = false) async throws {
-        try await perform("Deleting \(name)…") { client, _ in try client.deleteBranch(name, force: force) }
+        try await perform(String(localized: "Deleting \(name)…")) { client, _ in try client.deleteBranch(name, force: force) }
     }
 
     func fetch() async throws {
-        try await perform("Fetching…", cancellable: true, serialized: false) { client, token in try client.fetch(cancellation: token) }
+        try await perform(String(localized: "Fetching…"), cancellable: true, serialized: false) { client, token in try client.fetch(cancellation: token) }
     }
 
     func pull(_ strategy: PullStrategy = .fastForwardOnly) async throws {
-        try await perform("Pulling…", cancellable: true) { client, token in try client.pull(strategy, cancellation: token) }
+        try await perform(String(localized: "Pulling…"), cancellable: true) { client, token in try client.pull(strategy, cancellation: token) }
     }
 
     func continueOperation() async throws {
         guard let operation else { return }
-        try await perform("Continuing \(operation.title.lowercased())…") { client, _ in try client.continueOperation(operation) }
+        try await perform(String(localized: "Continuing \(operation.title.lowercased())…")) { client, _ in try client.continueOperation(operation) }
     }
 
     func abortOperation() async throws {
         guard let operation else { return }
-        try await perform("Aborting \(operation.title.lowercased())…") { client, _ in try client.abort(operation) }
+        try await perform(String(localized: "Aborting \(operation.title.lowercased())…")) { client, _ in try client.abort(operation) }
         editors.removeAll()
     }
 
     func skipOperation() async throws {
         guard let operation else { return }
-        try await perform("Skipping…") { client, _ in try client.skip(operation) }
+        try await perform(String(localized: "Skipping…")) { client, _ in try client.skip(operation) }
     }
 
     /// The editor of a conflicted text file, opened once and then reused.

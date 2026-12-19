@@ -180,7 +180,13 @@ struct ThreePaneTableView: NSViewRepresentable {
             let cell = tableView.makeView(withIdentifier: PaneLineCell.identifier, owner: nil) as? PaneLineCell
                 ?? PaneLineCell(frame: .zero)
             let line = value.cell(pane)
-            cell.configure(number: line?.number, gutter: gutterWidth, text: text(of: line, in: value, pane: pane), offset: codeOffset)
+            let name = switch pane {
+            case .current: String(localized: "Current")
+            case .result: String(localized: "Result")
+            case .incoming: String(localized: "Incoming")
+            }
+            cell.configure(number: line?.number, gutter: gutterWidth, text: text(of: line, in: value, pane: pane),
+                           offset: codeOffset, pane: name)
             return cell
         }
 

@@ -54,7 +54,7 @@ struct AppCommands: Commands {
                 .disabled(repository == nil)
             Divider()
             ForEach(Array(RepositorySection.allCases.enumerated()), id: \.element) { index, section in
-                Button("Show \(section.rawValue)") { repository?.section = section }
+                Button("Show \(section.title)") { repository?.section = section }
                     .keyboardShortcut(KeyEquivalent(Character(index < 9 ? "\(index + 1)" : "0")), modifiers: .control)
                     .disabled(repository == nil)
             }

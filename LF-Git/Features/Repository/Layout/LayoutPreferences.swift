@@ -20,9 +20,9 @@ nonisolated enum ChangesLayout: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .classic: "Classic"
-        case .inline: "Inline preview"
-        case .lanes: "Lanes"
+        case .classic: String(localized: "Classic")
+        case .inline: String(localized: "Inline preview")
+        case .lanes: String(localized: "Lanes")
         }
     }
 }
@@ -44,8 +44,8 @@ nonisolated enum ListsLayout: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .classic: "Classic"
-        case .threeColumn: "Three columns"
+        case .classic: String(localized: "Classic")
+        case .threeColumn: String(localized: "Three columns")
         }
     }
 }

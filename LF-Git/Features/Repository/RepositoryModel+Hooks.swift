@@ -36,7 +36,7 @@ extension RepositoryModel {
         }
         try await withHookRun("Push", hookNames: ["pre-push"], enabled: runHooks) { sink in
             let shims = runHooks ? await self.hookShims() : nil
-            try await self.perform("Pushing…", cancellable: true, serialized: false) { client, token in
+            try await self.perform(String(localized: "Pushing…"), cancellable: true, serialized: false) { client, token in
                 try client.push(force: force, runHooks: runHooks, hookShims: shims, cancellation: token, onOutput: sink)
             }
         }

@@ -12,7 +12,7 @@ struct LanesWorkspace: View {
     var body: some View {
         HStack(spacing: Chrome.gutter) {
             VStack(spacing: 0) {
-                CardHeader("Unstaged", symbol: RepositorySection.changes.symbol,
+                CardHeader(String(localized: "Unstaged"), symbol: RepositorySection.changes.symbol,
                            count: repository.changeListing.unstaged.count)
                 ChangesSidebar(repository: repository, app: app, sides: .unstaged, showsCommitBox: false)
             }
@@ -116,10 +116,10 @@ private struct CommitPreviewPanel: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            CardHeader("Commit", symbol: "smallcircle.filled.circle") {
+            CardHeader(String(localized: "Commit"), symbol: "smallcircle.filled.circle") {
                 Text(repository.history.selectedCommit?.shortHash ?? "")
                     .font(.caption.monospaced()).foregroundStyle(.theme(.textSubtle))
-                CloseButton(label: "Close Commit Preview", action: onClose)
+                CloseButton(label: String(localized: "Close Commit Preview"), action: onClose)
             }
             HistoryDetailView(repository: repository, app: app, model: repository.history, forcesStacked: true)
         }
@@ -137,8 +137,8 @@ private struct LaneMinimap: View {
 
     var body: some View {
         HStack(spacing: 3) {
-            block(.lane, width: 14, label: "Scroll to the lane")
-            if hasPanel { block(.panel, width: 18, label: "Scroll to the panel") }
+            block(.lane, width: 14, label: String(localized: "Scroll to the lane"))
+            if hasPanel { block(.panel, width: 18, label: String(localized: "Scroll to the panel")) }
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 6)

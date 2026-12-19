@@ -47,6 +47,13 @@ struct BinaryDiffView: View {
         case sideBySide = "Side by Side"
         case swipe = "Swipe"
         var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .sideBySide: String(localized: "Side by Side")
+            case .swipe: String(localized: "Swipe")
+            }
+        }
     }
 
     let sides: BinarySides
@@ -64,7 +71,7 @@ struct BinaryDiffView: View {
         VStack(spacing: 10) {
             if images != nil {
                 Picker("Compare", selection: $layout) {
-                    ForEach(Layout.allCases) { Text($0.rawValue).tag($0) }
+                    ForEach(Layout.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
@@ -76,8 +83,8 @@ struct BinaryDiffView: View {
                     swipeView(images)
                 } else {
                     HStack(alignment: .top, spacing: 12) {
-                        side("Before", version: before, missing: "Did not exist")
-                        side("After", version: after, missing: "Deleted")
+                        side("Before", version: before, missing: String(localized: "Did not exist"))
+                        side("After", version: after, missing: String(localized: "Deleted"))
                     }
                 }
             } else {

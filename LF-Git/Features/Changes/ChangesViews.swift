@@ -19,7 +19,7 @@ struct CommitBox: View {
 
     var body: some View {
         if !isFloating && floating.wrappedValue.showsEditor {
-            PoppedOutNotice(title: "The commit message is in a floating panel", symbol: "macwindow.on.rectangle",
+            PoppedOutNotice(title: String(localized: "The commit message is in a floating panel"), symbol: "macwindow.on.rectangle",
                             identifier: "dock-commit-editor") {
                 floating.wrappedValue = floating.wrappedValue.with(editor: false)
             }
@@ -34,6 +34,7 @@ struct CommitBox: View {
         VStack(alignment: .leading, spacing: 8) {
             ZStack(alignment: .topLeading) {
                 TextEditor(text: $changes.commitMessage)
+                    .accessibilityLabel("Commit message")
                     .font(.body)
                     .scrollContentBackground(.hidden)
                     .focused($focused)
@@ -136,8 +137,8 @@ struct CommitBox: View {
         Task {
             defer { repository.isPreviewing = false }
             guard let held = await LockWarning.check(lfs, staged: staged) else { return commit() }
-            repository.confirm(PendingConfirmation(title: "Commit files locked by someone else?", message: held,
-                                                   confirmTitle: "Commit Anyway", action: commit))
+            repository.confirm(PendingConfirmation(title: String(localized: "Commit files locked by someone else?"), message: held,
+                                                   confirmTitle: String(localized: "Commit Anyway"), action: commit))
         }
     }
 }
@@ -158,8 +159,8 @@ struct ChangesDetailView: View {
     var body: some View {
         Group {
             if allowsPopOut && floating.wrappedValue.showsDiff {
-                EmptyPane("The diff is in a floating panel", symbol: "macwindow.on.rectangle",
-                          message: "Close the panel, or bring the diff back here.") {
+                EmptyPane(String(localized: "The diff is in a floating panel"), symbol: "macwindow.on.rectangle",
+                          message: String(localized: "Close the panel, or bring the diff back here.")) {
                     Button("Bring Back") { floating.wrappedValue = floating.wrappedValue.with(diff: false) }
                         .accessibilityIdentifier("dock-diff")
                 }
@@ -175,8 +176,8 @@ struct ChangesDetailView: View {
                     content(selection: selection, change: change)
                 }
             } else {
-                EmptyPane("Select a change", symbol: "plus.forwardslash.minus",
-                          message: "Choose a file to see what changed, and stage it or single hunks.")
+                EmptyPane(String(localized: "Select a change"), symbol: "plus.forwardslash.minus",
+                          message: String(localized: "Choose a file to see what changed, and stage it or single hunks."))
                     .background(DotGridBackground())
             }
         }
@@ -195,7 +196,7 @@ struct ChangesDetailView: View {
                 HStack {
                     fileTitle(change)
                     Spacer(minLength: 4)
-                    if let onClose { CloseButton(label: "Close Diff", action: onClose) }
+                    if let onClose { CloseButton(label: String(localized: "Close Diff"), action: onClose) }
                 }
                 HStack(spacing: 10) {
                     Spacer(minLength: 0)
@@ -238,7 +239,7 @@ struct ChangesDetailView: View {
             .accessibilityLabel("Pop Out Diff")
             .accessibilityIdentifier("pop-out-diff")
         }
-        if showsClose, let onClose { CloseButton(label: "Close Diff", action: onClose) }
+        if showsClose, let onClose { CloseButton(label: String(localized: "Close Diff"), action: onClose) }
     }
 
     @ViewBuilder
@@ -283,7 +284,7 @@ struct ChangesDetailView: View {
         // Only while the diff on screen belongs to the selected row, and no git command is running.
         guard changes.diffSelection == selection, !repository.isBusy, change.kind == .ordinary, changes.diff?.isStageable == true,
               (selection.staged ? change.index : change.worktree) == .modified else { return nil }
-        return HunkAction(title: selection.staged ? "Unstage Hunk" : "Stage Hunk") { diff, hunk in
+        return HunkAction(title: selection.staged ? String(localized: "Unstage Hunk") : String(localized: "Stage Hunk")) { diff, hunk in
             Task {
                 do { try await changes.applyHunk(hunk, of: diff) } catch { app.report(error) }
             }

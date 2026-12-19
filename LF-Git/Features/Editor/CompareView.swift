@@ -11,12 +11,12 @@ struct CompareView: View {
         let sides = editor.sides(of: conflict)
         VStack(spacing: 0) {
             HStack(spacing: 1) {
-                column(title: sides.currentLabel.isEmpty ? "Current" : "Current (\(sides.currentLabel))", text: sides.current,
+                column(title: sides.currentLabel.isEmpty ? String(localized: "Current") : String(localized: "Current (\(sides.currentLabel))"), text: sides.current,
                        header: .conflictCurrentHeader, body: .conflictCurrentBody, action: ("Accept Current", .current))
                 if let base = sides.base {
-                    column(title: "Base", text: base, header: .conflictBaseHeader, body: .conflictBaseBody, action: ("Accept Base", .base))
+                    column(title: String(localized: "Base"), text: base, header: .conflictBaseHeader, body: .conflictBaseBody, action: ("Accept Base", .base))
                 }
-                column(title: sides.incomingLabel.isEmpty ? "Incoming" : "Incoming (\(sides.incomingLabel))", text: sides.incoming,
+                column(title: sides.incomingLabel.isEmpty ? String(localized: "Incoming") : String(localized: "Incoming (\(sides.incomingLabel))"), text: sides.incoming,
                        header: .conflictIncomingHeader, body: .conflictIncomingBody, action: ("Accept Incoming", .incoming))
             }
             .background(.theme(.border))

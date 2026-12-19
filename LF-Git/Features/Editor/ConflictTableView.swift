@@ -158,7 +158,13 @@ struct ConflictTableView: NSViewRepresentable {
                 return cell
             }
             let cell = tableView.makeView(withIdentifier: LineCell.identifier, owner: nil) as? LineCell ?? LineCell(frame: .zero)
-            cell.configure(line: line, gutter: gutterWidth, text: RowStyle.text(for: role, line: line, editor: editor))
+            let side: String? = switch role {
+            case .current: String(localized: "Current")
+            case .base: String(localized: "Base")
+            case .incoming: String(localized: "Incoming")
+            default: nil
+            }
+            cell.configure(line: line, gutter: gutterWidth, text: RowStyle.text(for: role, line: line, editor: editor), side: side)
             return cell
         }
 
@@ -236,9 +242,9 @@ enum RowStyle {
             return label("◇ Base (common ancestor)")
         case .separator(let conflict):
             let name = editor.labels(of: conflict).incoming
-            return label(name.isEmpty ? "▶ Incoming" : "▶ Incoming (\(name))")
+            return label(name.isEmpty ? String(localized: "▶ Incoming") : String(localized: "▶ Incoming (\(name))"))
         case .footer:
-            return NSAttributedString(string: "end of conflict", attributes: [
+            return NSAttributedString(string: String(localized: "end of conflict"), attributes: [
                 .font: EditorMetrics.gutterFont, .foregroundColor: NSColor.theme(.textSubtle),
             ])
         default:

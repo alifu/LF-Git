@@ -65,6 +65,14 @@ final class DiffLineCell: NSTableCellView {
         oldNumber.stringValue = old > 0 ? "\(old)" : ""
         newNumber.stringValue = new > 0 ? "\(new)" : ""
         code.attributedStringValue = text
+        // Added and removed lines differ only by colour and column on screen.
+        code.setAccessibilityLabel(Self.spoken(old: old, new: new, text: text.string))
+    }
+
+    static func spoken(old: Int, new: Int, text: String) -> String {
+        if old <= 0, new > 0 { return String(localized: "Added line \(new): \(text)") }
+        if new <= 0, old > 0 { return String(localized: "Removed line \(old): \(text)") }
+        return new > 0 ? String(localized: "Line \(new): \(text)") : text
     }
 }
 
@@ -107,6 +115,7 @@ final class DiffHunkCell: NSTableCellView {
             .foregroundColor: NSColor.theme(.accentText), .font: NSFont.systemFont(ofSize: 11, weight: .medium),
         ])
         button.setAccessibilityIdentifier(identifier)
+        button.setAccessibilityLabel(actionTitle.map { "\($0), \(hunk.title)" })
     }
 
     @objc private func tapped() {

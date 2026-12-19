@@ -9,6 +9,13 @@ struct BinaryFileView: View {
         case sideBySide = "Side by Side"
         case swipe = "Swipe"
         var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .sideBySide: String(localized: "Side by Side")
+            case .swipe: String(localized: "Swipe")
+            }
+        }
     }
 
     let repository: RepositoryModel
@@ -61,7 +68,7 @@ struct BinaryFileView: View {
                 .foregroundStyle(.theme(.textSubtle))
             if images != nil {
                 Picker("Compare", selection: $layout) {
-                    ForEach(Layout.allCases) { Text($0.rawValue).tag($0) }
+                    ForEach(Layout.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
@@ -88,8 +95,8 @@ struct BinaryFileView: View {
 
     private var keepButtons: some View {
         HStack(spacing: 12) {
-            keepButton("Use Current", side: .ours)
-            keepButton("Use Incoming", side: .theirs)
+            keepButton(String(localized: "Use Current"), side: .ours)
+            keepButton(String(localized: "Use Incoming"), side: .theirs)
         }
     }
 
@@ -110,7 +117,7 @@ struct BinaryFileView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             Text(version.summary).font(.caption).foregroundStyle(.theme(.textSubtle))
             HStack {
-                keepButton("Use \(title)", side: side)
+                keepButton(String(localized: "Use \(title)"), side: side)
                 Button("Open…") { open(version) }
                     .help("Open this version in the default app")
                     .disabled(version.kind == .missing)

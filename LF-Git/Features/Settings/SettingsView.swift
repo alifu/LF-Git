@@ -17,12 +17,12 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .general: "General"
-        case .account: "Account"
-        case .network: "Network"
-        case .environment: "Environment"
-        case .theme: "Theme"
-        case .layout: "Layout"
+        case .general: String(localized: "General")
+        case .account: String(localized: "Account")
+        case .network: String(localized: "Network")
+        case .environment: String(localized: "Environment")
+        case .theme: String(localized: "Theme")
+        case .layout: String(localized: "Layout")
         }
     }
 

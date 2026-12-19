@@ -96,12 +96,12 @@ struct BranchMenu: View {
 
     private var localSection: some View {
         VStack(spacing: 0) {
-            sectionTitle("Local Branches", count: locals.count)
-            searchField("Search local branches", text: $localQuery, focus: $localSearchFocused, id: "branch-menu-search") {
+            sectionTitle(String(localized: "Local Branches"), count: locals.count)
+            searchField(String(localized: "Search local branches"), text: $localQuery, focus: $localSearchFocused, id: "branch-menu-search") {
                 switchToFirst(allLocals, query: localQuery)
             }
             Divider()
-            branchList(locals, emptyText: "No local branches match", height: showsRemotes ? Self.splitListHeight : Self.listHeight)
+            branchList(locals, emptyText: String(localized: "No local branches match"), height: showsRemotes ? Self.splitListHeight : Self.listHeight)
                 .accessibilityIdentifier("branch-menu-local-list")
         }
     }
@@ -114,7 +114,7 @@ struct BranchMenu: View {
                     Image(systemName: "chevron.right")
                         .font(.caption.weight(.semibold))
                         .rotationEffect(.degrees(showsRemotes ? 90 : 0))
-                    sectionTitleText("Remote Branches", count: remotes.count)
+                    sectionTitleText(String(localized: "Remote Branches"), count: remotes.count)
                     Spacer()
                 }
                 .padding(.horizontal, 10)
@@ -125,11 +125,11 @@ struct BranchMenu: View {
             .help(showsRemotes ? "Hide remote branches" : "Show remote branches")
             .accessibilityIdentifier("branch-menu-remote-toggle")
             if showsRemotes {
-                searchField("Search remote branches", text: $remoteQuery, focus: $remoteSearchFocused, id: "branch-menu-remote-search") {
+                searchField(String(localized: "Search remote branches"), text: $remoteQuery, focus: $remoteSearchFocused, id: "branch-menu-remote-search") {
                     switchToFirst(allRemotes, query: remoteQuery)
                 }
                 Divider()
-                branchList(remotes, emptyText: "No remote branches match", height: Self.splitListHeight)
+                branchList(remotes, emptyText: String(localized: "No remote branches match"), height: Self.splitListHeight)
                     .accessibilityIdentifier("branch-menu-remote-list")
             }
         }
@@ -240,7 +240,7 @@ struct RemoteButtons: View {
 
     private var remoteName: String {
         if let upstream = repository.status.upstream { return upstream }
-        return repository.remotes.isEmpty ? "No remote" : "Not published"
+        return repository.remotes.isEmpty ? String(localized: "No remote") : String(localized: "Not published")
     }
 
     private var remoteMenu: some View {
@@ -324,11 +324,11 @@ struct RemoteButtons: View {
             Button("Push") { run { try await repository.push() } }
             Button("Force Push (with lease)…") {
                 repository.confirm(PendingConfirmation(
-                    title: "Force push \(repository.status.branch ?? "this branch")?",
-                    message: "The remote branch is overwritten, unless somebody else pushed to it since your last fetch."
+                    title: String(localized: "Force push \(repository.status.branch ?? "this branch")?"),
+                    message: String(localized: "The remote branch is overwritten, unless somebody else pushed to it since your last fetch.")
                         + (repository.hasPrePushHook && !repository.runsPushHooks
-                           ? "\n\npre-push hooks are off for this repository: the guardrails will be skipped." : ""),
-                    confirmTitle: "Force Push") { run { try await repository.push(force: true) } })
+                           ? String(localized: "\n\npre-push hooks are off for this repository: the guardrails will be skipped.") : ""),
+                    confirmTitle: String(localized: "Force Push")) { run { try await repository.push(force: true) } })
             }
             if repository.hasPrePushHook {
                 Divider()
@@ -364,13 +364,13 @@ struct RemoteButtons: View {
             if count > 0 { CountCapsule(count: count) }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(count > 0 ? "\(name), \(count) commits" : name)
+        .accessibilityLabel(count > 0 ? String(localized: "\(name), \(count) commits") : name)
     }
 
     /// "Never fetched", "Just now" or "5 min ago".
     static func fetchedText(_ date: Date?, now: Date) -> String {
-        guard let date else { return "Never fetched" }
-        if now.timeIntervalSince(date) < 60 { return "Just now" }
+        guard let date else { return String(localized: "Never fetched") }
+        if now.timeIntervalSince(date) < 60 { return String(localized: "Just now") }
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .short
         return formatter.localizedString(for: date, relativeTo: now)
@@ -431,8 +431,8 @@ struct OperationBanner: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("\(operation.title) in progress").font(.headline)
                     Text(repository.files.isEmpty
-                        ? "Every conflict is resolved. Continue to finish."
-                        : "\(repository.files.count) conflicted file\(repository.files.count == 1 ? "" : "s") left.")
+                        ? String(localized: "Every conflict is resolved. Continue to finish.")
+                        : repository.files.count == 1 ? String(localized: "\(repository.files.count) conflicted file left.") : String(localized: "\(repository.files.count) conflicted files left."))
                         .font(.caption)
                         .foregroundStyle(.theme(.textSubtle))
                 }

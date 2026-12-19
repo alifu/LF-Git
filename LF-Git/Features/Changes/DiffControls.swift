@@ -84,8 +84,8 @@ struct LineSelectionBar: View {
                     Button("Discard Lines…", role: .destructive) {
                         let lines = changedLines
                         repository.confirm(PendingConfirmation(
-                            title: "Discard \(lines.count) selected line\(lines.count == 1 ? "" : "s")?",
-                            message: "They are removed from the file on disk. This cannot be undone.", confirmTitle: "Discard Lines"
+                            title: lines.count == 1 ? String(localized: "Discard \(lines.count) selected line?") : String(localized: "Discard \(lines.count) selected lines?"),
+                            message: String(localized: "They are removed from the file on disk. This cannot be undone."), confirmTitle: String(localized: "Discard Lines")
                         ) {
                             app.run {
                                 try await repository.changes.discardLines(lines, in: hunk, of: diff)
@@ -157,7 +157,7 @@ struct CommitLineBar: View {
     private func apply(_ hunk: DiffHunk, to target: PatchTarget, reverse: Bool) {
         let lines = changedLines
         app.run {
-            try await repository.perform(reverse ? "Reverting lines…" : "Applying lines…") { client, _ in
+            try await repository.perform(reverse ? String(localized: "Reverting lines…") : String(localized: "Applying lines…")) { client, _ in
                 try client.applyCommitLines(lines, in: hunk, of: diff, to: target, reverse: reverse)
             }
             selection = []
@@ -168,11 +168,11 @@ struct CommitLineBar: View {
         let lines = changedLines
         let commit = commit
         repository.confirm(PendingConfirmation(
-            title: "Remove \(lines.count) line\(lines.count == 1 ? "" : "s") from “\(commit.subject)”?",
-            message: "The history after this commit is rewritten. Your work tree must be clean.", confirmTitle: "Remove from Commit"
+            title: lines.count == 1 ? String(localized: "Remove \(lines.count) line from “\(commit.subject)”?") : String(localized: "Remove \(lines.count) lines from “\(commit.subject)”?"),
+            message: String(localized: "The history after this commit is rewritten. Your work tree must be clean."), confirmTitle: String(localized: "Remove from Commit")
         ) {
             app.run {
-                try await repository.perform("Rewriting history…") { client, _ in
+                try await repository.perform(String(localized: "Rewriting history…")) { client, _ in
                     try client.removeLines(lines, in: hunk, of: diff, from: commit)
                 }
                 selection = []

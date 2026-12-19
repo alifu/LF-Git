@@ -42,7 +42,7 @@ The side menu on the left, the list and detail cards, and the log panel. To reta
 
 ## Languages
 
-LF-Git supports two languages: **English** (base) and **Bahasa Indonesia**. *Planned: the app is English only today.* It will follow the macOS language setting; no extra setting is needed. Missing translations fall back to English.
+LF-Git supports two languages: **English** (base) and **Bahasa Indonesia**. It will follow the macOS language setting; no extra setting is needed. Missing translations fall back to English.
 
 ## Layout
 

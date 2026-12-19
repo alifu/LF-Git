@@ -77,8 +77,8 @@ struct HeroPane<Actions: View>: View {
 }
 
 #Preview("Wide") {
-    HeroPane(title: "Looks like you have no repositories yet",
-             message: "Open a repository or clone one to start. It shows up in the list afterwards.",
+    HeroPane(title: String(localized: "Looks like you have no repositories yet"),
+             message: String(localized: "Open a repository or clone one to start. It shows up in the list afterwards."),
              symbol: "arrow.triangle.branch") {
         Button("Open Repository…") {}
         Button("Clone Repository…") {}
@@ -89,8 +89,8 @@ struct HeroPane<Actions: View>: View {
 }
 
 #Preview("Narrow") {
-    HeroPane(title: "Looks like you have no repositories yet",
-             message: "Open a repository or clone one to start. It shows up in the list afterwards.",
+    HeroPane(title: String(localized: "Looks like you have no repositories yet"),
+             message: String(localized: "Open a repository or clone one to start. It shows up in the list afterwards."),
              symbol: "arrow.triangle.branch") {
         Button("Open Repository…") {}
         Button("Clone Repository…") {}

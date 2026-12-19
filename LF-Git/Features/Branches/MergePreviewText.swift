@@ -1,3 +1,4 @@
+import Foundation
 import LFKit
 
 /// What the merge and rebase confirmations say about the dry run.
@@ -5,11 +6,11 @@ nonisolated enum MergePreviewText {
     static let listedFiles = 8
 
     static func summary(of preview: MergePreview) -> String {
-        guard !preview.isClean else { return "Dry run: no conflicts expected." }
+        guard !preview.isClean else { return String(localized: "Dry run: no conflicts expected.") }
         let count = preview.files.count
-        let files = "\(count) file\(count == 1 ? "" : "s")"
-        let heading = preview.stoppedAt.map { "Dry run: stops at \($0) with conflicts in \(files); later commits are not checked." }
-            ?? "Dry run: \(files) would conflict."
+        let files = count == 1 ? String(localized: "\(count) file") : String(localized: "\(count) files")
+        let heading = preview.stoppedAt.map { String(localized: "Dry run: stops at \($0) with conflicts in \(files); later commits are not checked.") }
+            ?? String(localized: "Dry run: \(files) would conflict.")
         var lines = [heading] + preview.files.prefix(listedFiles).map { "• \($0.path)\(note($0))" }
         if count > listedFiles { lines.append("… and \(count - listedFiles) more") }
         return lines.joined(separator: "\n")
@@ -21,7 +22,7 @@ nonisolated enum MergePreviewText {
         do {
             return summary(of: try preview())
         } catch {
-            return "Conflicts could not be checked: \(error)"
+            return String(localized: "Conflicts could not be checked: \(error)")
         }
     }
 

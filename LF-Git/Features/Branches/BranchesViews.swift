@@ -55,15 +55,15 @@ struct BranchesSidebar: View {
         ListActionBar(hasTrailingSpacer: false) {
             Button { newBranch(from: nil) } label: { Label("New Branch", systemImage: "plus") }
                 .accessibilityIdentifier("new-branch")
-            Button { app.run { try await repository.perform("Switching…") { client, _ in try client.switchPrevious() } } } label: {
+            Button { app.run { try await repository.perform(String(localized: "Switching…")) { client, _ in try client.switchPrevious() } } } label: {
                 Label("Previous", systemImage: "arrow.uturn.backward")
             }
             .help("Check out the previously checked-out branch")
             Spacer()
-            Button { collapsed = [] } label: { Label("", systemImage: "chevron.down.2") }
+            Button { collapsed = [] } label: { Label("Expand All", systemImage: "chevron.down.2").labelStyle(.iconOnly) }
                 .help("Open every folder")
                 .accessibilityIdentifier("branches-expand-all")
-            Button { collapsed = Set(allKeys) } label: { Label("", systemImage: "chevron.up.2") }
+            Button { collapsed = Set(allKeys) } label: { Label("Collapse All", systemImage: "chevron.up.2").labelStyle(.iconOnly) }
                 .help("Close every folder")
                 .accessibilityIdentifier("branches-collapse-all")
         }
@@ -110,7 +110,7 @@ struct BranchesSidebar: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 10)
                 .padding(.top, 6)
-            searchField("Search local branches", text: $localQuery, id: "branch-search")
+            searchField(String(localized: "Search local branches"), text: $localQuery, id: "branch-search")
             branchList(emptySearch: locals.isEmpty ? localSearchText : "") { localRows }
                 .accessibilityIdentifier("branches-list")
         }
@@ -145,7 +145,7 @@ struct BranchesSidebar: View {
             Divider()
             remoteHeader
             if isRemoteOpen {
-                searchField("Search remote branches", text: $remoteQuery, id: "branch-remote-search")
+                searchField(String(localized: "Search remote branches"), text: $remoteQuery, id: "branch-remote-search")
                 branchList(emptySearch: remotes.isEmpty ? remoteSearchText : "") { remoteRows }
                     .scrollContentBackground(.hidden)
                     .accessibilityIdentifier("branches-remote-list")
@@ -274,7 +274,7 @@ struct BranchesSidebar: View {
     /// Double-click: switch to the branch (a remote one gets a local tracking branch).
     private func checkOut(_ branch: GitBranch) {
         guard !branch.isCurrent else { return }
-        app.run { try await repository.perform("Switching to \(branch.name)…", cancellable: false) { client, _ in try client.switchBranch(branch.name) } }
+        app.run { try await repository.perform(String(localized: "Switching to \(branch.name)…"), cancellable: false) { client, _ in try client.switchBranch(branch.name) } }
     }
 
     private func showHistory() {
@@ -284,8 +284,8 @@ struct BranchesSidebar: View {
     }
 
     private func newBranch(from start: String?) {
-        repository.ask(PendingPrompt(title: "New Branch", message: start.map { "Created from \($0) and switched to." } ?? "Created from the current commit and switched to.",
-                                     placeholder: "Branch name", confirmTitle: "Create") { name in
+        repository.ask(PendingPrompt(title: String(localized: "New Branch"), message: start.map { String(localized: "Created from \($0) and switched to.") } ?? String(localized: "Created from the current commit and switched to."),
+                                     placeholder: String(localized: "Branch name"), confirmTitle: String(localized: "Create")) { name in
             app.run { try await repository.createBranch(name.trimmingCharacters(in: .whitespaces), from: start) }
         })
     }
@@ -335,6 +335,7 @@ private struct BranchRow: View {
         .padding(.vertical, 2)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+        .accessibilityValue(branch.isCurrent ? String(localized: "current branch") : (branch.isRemote ? String(localized: "remote branch") : ""))
         .accessibilityIdentifier("branch-\(branch.name)")
     }
 }
@@ -391,8 +392,8 @@ struct BranchesDetail: View {
     @ViewBuilder
     private var preview: some View {
         if history.selectedCommit == nil && history.comparison == nil {
-            EmptyPane("Select something to preview", symbol: "doc.text.magnifyingglass",
-                      message: "Pick a commit to see its files and diff.")
+            EmptyPane(String(localized: "Select something to preview"), symbol: "doc.text.magnifyingglass",
+                      message: String(localized: "Pick a commit to see its files and diff."))
                 .background(DotGridBackground())
         } else {
             HistoryDetailView(repository: repository, app: app, model: history)

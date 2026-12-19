@@ -146,7 +146,7 @@ final class ChangesModel {
     /// was taken from and still the one on screen; otherwise its byte offsets would point into another file.
     func applyHunk(_ hunk: DiffHunk, of diff: GitDiffFile) async throws {
         guard diff === self.diff, let diffSelection else {
-            throw GitClientError.unsupported("The diff changed while you were working. Look at it again and retry.")
+            throw GitClientError.unsupported(String(localized: "The diff changed while you were working. Look at it again and retry."))
         }
         try await mutate { try $0.applyHunk(hunk, of: diff, stage: !diffSelection.staged) }
     }
@@ -154,7 +154,7 @@ final class ChangesModel {
     /// Stages or unstages only these lines of a hunk (see `applyHunk` for why the diff is passed in).
     func applyLines(_ lines: Set<Int>, in hunk: DiffHunk, of diff: GitDiffFile) async throws {
         guard diff === self.diff, let diffSelection, diff.isStageable else {
-            throw GitClientError.unsupported("The diff changed while you were working. Look at it again and retry.")
+            throw GitClientError.unsupported(String(localized: "The diff changed while you were working. Look at it again and retry."))
         }
         try await mutate { try $0.applyLines(lines, in: hunk, of: diff, stage: !diffSelection.staged) }
     }
@@ -162,7 +162,7 @@ final class ChangesModel {
     /// Throws away only these lines of an unstaged diff.
     func discardLines(_ lines: Set<Int>, in hunk: DiffHunk, of diff: GitDiffFile) async throws {
         guard diff === self.diff, diffSelection?.staged == false, diff.isStageable else {
-            throw GitClientError.unsupported("The diff changed while you were working. Look at it again and retry.")
+            throw GitClientError.unsupported(String(localized: "The diff changed while you were working. Look at it again and retry."))
         }
         try await mutate { try $0.discardLines(lines, in: hunk, of: diff) }
     }

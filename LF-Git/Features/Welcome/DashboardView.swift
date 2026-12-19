@@ -72,17 +72,17 @@ struct DashboardView: View {
 
     private var actions: some View {
         HStack(spacing: 12) {
-            ActionCard(title: "Open Repository…", detail: "Choose a folder on this Mac", symbol: "folder", shortcut: "⌘O",
+            ActionCard(title: String(localized: "Open Repository…"), detail: String(localized: "Choose a folder on this Mac"), symbol: "folder", shortcut: "⌘O",
                        identifier: "open-repository") { app.chooseRepository() }
-            ActionCard(title: "Clone Repository…", detail: "From a web address, public or private", symbol: "arrow.down.circle",
+            ActionCard(title: String(localized: "Clone Repository…"), detail: String(localized: "From a web address, public or private"), symbol: "arrow.down.circle",
                        shortcut: "⇧⌘O", identifier: "clone-repository") { app.showsClone = true }
         }
     }
 
     /// With no recent repositories there is no list to show, so the actions take the full width.
     private var emptyHero: some View {
-        HeroPane(title: "Open a repository to start",
-                 message: "Repositories you open or clone show up here, so you can come back to them later.",
+        HeroPane(title: String(localized: "Open a repository to start"),
+                 message: String(localized: "Repositories you open or clone show up here, so you can come back to them later."),
                  symbol: "arrow.triangle.branch") {
             actions
         }
@@ -90,7 +90,7 @@ struct DashboardView: View {
     }
 
     private func lastOpenedCard(_ path: String) -> some View {
-        DashboardSection("Last opened") {
+        DashboardSection(String(localized: "Last opened")) {
             RecentRepositoryRow(path: path, summary: summaries.summary(for: path), app: app, prominent: true)
         }
         .accessibilityIdentifier("dashboard-last-opened")
@@ -142,12 +142,12 @@ struct DashboardView: View {
     }
 
     private var preview: some View {
-        DashboardSection("Preview") {
+        DashboardSection(String(localized: "Preview")) {
             ConflictPreview()
             HStack(spacing: 16) {
-                LegendItem(title: "Current", token: .minimapCurrent)
-                LegendItem(title: "Incoming", token: .minimapIncoming)
-                LegendItem(title: "Unresolved", token: .minimapUnresolved)
+                LegendItem(title: String(localized: "Current"), token: .minimapCurrent)
+                LegendItem(title: String(localized: "Incoming"), token: .minimapIncoming)
+                LegendItem(title: String(localized: "Unresolved"), token: .minimapUnresolved)
             }
         }
     }

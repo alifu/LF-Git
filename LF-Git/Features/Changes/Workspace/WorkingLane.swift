@@ -16,7 +16,7 @@ struct WorkingLane: View {
     var body: some View {
         VStack(spacing: Chrome.gutter) {
             VStack(spacing: 0) {
-                CardHeader("Staged", symbol: "tray.full", count: repository.changeListing.staged.count) {
+                CardHeader(String(localized: "Staged"), symbol: "tray.full", count: repository.changeListing.staged.count) {
                     StagedSummary(changes: repository.changeListing.staged)
                 }
                 ChangesSidebar(repository: repository, app: app, sides: .staged, showsCommitBox: false)

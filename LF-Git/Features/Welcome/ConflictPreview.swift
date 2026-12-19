@@ -6,13 +6,13 @@ struct ConflictPreview: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ConflictSection(
-                label: "Current (ours)",
+                label: String(localized: "Current (ours)"),
                 lines: ["isa = PBXFileReference; path = Login.swift;"],
                 header: .conflictCurrentHeader,
                 lineBackground: .conflictCurrentBody
             )
             ConflictSection(
-                label: "Incoming (theirs)",
+                label: String(localized: "Incoming (theirs)"),
                 lines: ["isa = PBXFileReference; path = Signup.swift;"],
                 header: .conflictIncomingHeader,
                 lineBackground: .conflictIncomingBody

@@ -33,6 +33,7 @@ struct PullRequestsView: View {
                 }
                 Button { Task { await model.load() } } label: { Image(systemName: "arrow.clockwise") }
                     .help("Ask the server again")
+                    .accessibilityLabel("Reload")
                     .disabled(model.isLoading)
             }
             if let message = model.message {
@@ -61,7 +62,7 @@ struct PullRequestsView: View {
         .padding(16)
         .frame(width: 600)
         .task { await model.load() }
-        .confirmationDialog("Check out #\(checkingOut?.number ?? 0)?", isPresented: Binding(
+        .confirmationDialog("Check out #\(String(checkingOut?.number ?? 0))?", isPresented: Binding(
             get: { checkingOut != nil }, set: { if !$0 { checkingOut = nil } }), presenting: checkingOut) { request in
             Button("Check Out") { checkout(request) }
         } message: { request in
@@ -81,7 +82,9 @@ struct PullRequestsView: View {
             Spacer()
             Button("Open") { if let url = model.webURL(of: request) { NSWorkspace.shared.open(url) } }
                 .help("Open in the browser")
+                .accessibilityLabel(String(localized: "Open #\(String(request.number)) in the browser"))
             Button("Check Out…") { checkingOut = request }.disabled(repository.isBusy)
+                .accessibilityLabel(String(localized: "Check out #\(String(request.number))"))
         }
     }
 
@@ -90,8 +93,9 @@ struct PullRequestsView: View {
             TextField("Title", text: $title).textFieldStyle(.roundedBorder)
             TextField("Into branch", text: $base).textFieldStyle(.roundedBorder)
             TextEditor(text: $description).frame(minHeight: 140)
+                .accessibilityLabel("Description")
                 .overlay(RoundedRectangle(cornerRadius: 6).stroke(.theme(.border)))
-            Text(verbatim: "Pushes \(repository.status.branch ?? "the branch") first.")
+            Text(verbatim: String(localized: "Pushes \(repository.status.branch ?? "the branch") first."))
                 .font(.caption).foregroundStyle(.theme(.textSubtle))
             Button("Push and Create") {
                 Task {
