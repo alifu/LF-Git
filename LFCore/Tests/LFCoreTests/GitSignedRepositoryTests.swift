@@ -6,7 +6,7 @@ import Testing
 @Suite("Git client: signed commits")
 struct GitSignedRepositoryTests {
     /// A repository that signs with a throwaway SSH key and shows signatures in `git log`.
-    private func signedRepository() throws -> (GitFixture, GitClient) {
+    func signedRepository() throws -> (GitFixture, GitClient) {
         let fixture = try GitFixture()
         let key = fixture.directory.appendingPathComponent(".git/test-key").path
         let keygen = Process()
@@ -50,5 +50,22 @@ struct GitSignedRepositoryTests {
         for revision in ["HEAD", "HEAD~1"] {
             #expect(try fixture.git.run(["cat-file", "commit", revision]).text.contains("BEGIN SSH SIGNATURE"))
         }
+    }
+}
+
+extension GitSignedRepositoryTests {
+    @Test("a signature is verified only when git trusts the key")
+    func status() throws {
+        let (fixture, client) = try signedRepository()
+        #expect(try client.signature(of: "HEAD")?.status == .unverified)
+
+        let publicKey = try String(contentsOfFile: fixture.directory.appendingPathComponent(".git/test-key.pub").path, encoding: .utf8)
+        let signers = fixture.sandbox.write(".git/allowed-signers", "test@example.com \(publicKey)")
+        try fixture.git.run(["config", "gpg.ssh.allowedSignersFile", signers])
+
+        #expect(try client.signature(of: "HEAD") == GitSignature(status: .verified, signer: "test@example.com"))
+        try fixture.git.run(["config", "commit.gpgsign", "false"])
+        try fixture.commit("a.txt", "4\n")
+        #expect(try client.signature(of: "HEAD") == nil)
     }
 }

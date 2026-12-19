@@ -28,6 +28,24 @@ struct GitUserSettingsTests {
         withExtendedLifetime(sandbox) {}
     }
 
+    @Test("signing settings survive a save and load, and switching signing off removes the entry")
+    func signing() throws {
+        let (sandbox, file) = configFile()
+        var settings = GitUserSettings(name: "", email: "", verifiesSSL: true, signsCommits: true, signingFormat: "ssh",
+                                       signingKey: "/keys/id.pub")
+        try settings.save(configFile: file)
+        #expect(try GitUserSettings.load(configFile: file) == settings)
+
+        settings.signsCommits = false
+        try settings.save(configFile: file)
+        #expect(try !String(contentsOf: file, encoding: .utf8).contains("gpgsign"))
+
+        settings.signsCommits = true
+        settings.signingKey = ""
+        #expect(throws: GitUserSettings.Problem.missingSigningKey) { try settings.save(configFile: file) }
+        withExtendedLifetime(sandbox) {}
+    }
+
     @Test("turning verification back on and clearing the identity removes the entries")
     func clears() throws {
         let (sandbox, file) = configFile()

@@ -101,6 +101,34 @@ struct HistorySidebar: View {
     }
 }
 
+private struct SignatureBadge: View {
+    let signature: GitSignature
+
+    var body: some View {
+        Label(title, systemImage: symbol)
+            .font(.caption)
+            .foregroundStyle(.theme(signature.status == .bad ? .danger : (signature.status == .verified ? .accentText : .warning)))
+            .accessibilityIdentifier("signature-badge")
+    }
+
+    private var title: String {
+        let by = signature.signer.isEmpty ? "" : " · \(signature.signer)"
+        return switch signature.status {
+        case .verified: "Verified" + by
+        case .unverified: "Signed, not verified" + by
+        case .bad: "Bad signature" + by
+        }
+    }
+
+    private var symbol: String {
+        switch signature.status {
+        case .verified: "checkmark.seal.fill"
+        case .unverified: "seal"
+        case .bad: "xmark.seal.fill"
+        }
+    }
+}
+
 /// A commit with its position in the list, which the graph lanes are looked up by.
 nonisolated struct IndexedCommit: Identifiable, Sendable {
     let index: Int
@@ -317,6 +345,7 @@ struct HistoryDetailView: View {
     private func header(_ commit: GitCommit) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(commit.subject).font(.headline).foregroundStyle(.theme(.text)).textSelection(.enabled)
+            if let signature = model.signature { SignatureBadge(signature: signature) }
             Text("\(commit.authorName) <\(commit.authorEmail)> · \(commit.date.formatted(date: .abbreviated, time: .shortened))")
                 .font(.callout)
                 .foregroundStyle(.theme(.textSubtle))

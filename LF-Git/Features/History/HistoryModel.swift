@@ -27,6 +27,8 @@ final class HistoryModel {
     var allBranches = false
     private(set) var selection: GitCommit.ID?
     private(set) var files: [CommitFileChange] = []
+    /// Of the selected commit; nil when it is not signed.
+    private(set) var signature: GitSignature?
     private(set) var selectedFile: String?
     private(set) var diff: GitDiffFile?
     private(set) var detailError: String?
@@ -112,6 +114,7 @@ final class HistoryModel {
     func select(_ id: GitCommit.ID?) async {
         selection = id
         comparison = nil
+        signature = nil
         clearBlame()
         files = []
         selectedFile = nil
@@ -125,6 +128,9 @@ final class HistoryModel {
             files = changed
             detailError = nil
             await selectFile(changed.first?.path)
+            // After the files, which are what is being waited for: checking a signature can be slow.
+            let found = try? await Self.signature(client, commit)
+            if selection == commit.id { signature = found }
         } catch {
             guard current == detailGeneration else { return }
             detailError = "\(error)"
@@ -204,6 +210,11 @@ final class HistoryModel {
     nonisolated private static func page(_ client: GitClient, count: Int, skip: Int, all: Bool,
                                          filter: GitLogFilter) async throws -> [GitCommit] {
         try client.log(maxCount: count, skip: skip, allBranches: all, filter: filter)
+    }
+
+    @concurrent
+    nonisolated private static func signature(_ client: GitClient, _ commit: GitCommit) async throws -> GitSignature? {
+        try client.signature(of: commit.hash)
     }
 
     @concurrent

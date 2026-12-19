@@ -11,6 +11,10 @@ struct RemotesSidebar: View {
             ListActionBar {
                 Button { addRemote() } label: { Label("Add Remote", systemImage: "plus") }
                     .accessibilityIdentifier("add-remote")
+                Button { repository.showsPullRequests = true } label: { Label("Pull Requests", systemImage: "arrow.triangle.pull") }
+                    .accessibilityIdentifier("pull-requests")
+                Button { repository.showsLFS = true } label: { Label("LFS", systemImage: "lock.doc") }
+                    .accessibilityIdentifier("lfs")
             }
             List(selection: $repository.remoteSelection) {
                 ForEach(repository.remotes) { remote in

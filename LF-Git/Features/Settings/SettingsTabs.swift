@@ -48,7 +48,13 @@ struct AccountSettingsTab: View {
                         .accessibilityIdentifier("settings-email")
                 }
             }
+            SettingsCard("Commit signing", description: "Puts your signature on the commits you make.") {
+                SigningSettingsSection(git: git)
+            }
             GitSettingsSaveBar(git: git)
+            SettingsCard("SSH keys", description: "For remotes with an ssh address. Keys are kept in ~/.ssh and never overwritten.") {
+                SSHKeysSection()
+            }
             SettingsCard("Git server accounts",
                          description: "For a server that signs in with a personal access token (GitHub, GitLab, Bitbucket) or your company (LDAP) account. Enter the token as the password. It is kept by git's credential helper (the macOS keychain), never by this app, so fetch, pull and push work without a prompt. A login you already made in the terminal works without adding it here.") {
                 GitAccountsSection()

@@ -178,6 +178,8 @@ final class RepositoryModel {
     var showsPalette = false
     var showsHelp = false
     var showsResolutions = false
+    var showsPullRequests = false
+    var showsLFS = false
     /// A merge or rebase dry run is running; further requests are ignored until its question is shown.
     @ObservationIgnored var isPreviewing = false
     var section: RepositorySection = .changes

@@ -62,6 +62,8 @@ extension RepositoryModel {
         actions.append(PaletteAction(id: "command-log", title: "Show or Hide the Log Panel", symbol: "terminal", hint: "⇧⌘L") { [self] in showsLogPanel.toggle() })
         actions.append(PaletteAction(id: "hooks-panel", title: "Show or Hide the Hook Output Panel", symbol: "checkmark.shield") { [self] in showsHooksPanel.toggle() })
         actions.append(PaletteAction(id: "resolutions", title: "Recorded Resolutions (rerere)…", symbol: "arrow.triangle.merge") { [self] in showsResolutions = true })
+        actions.append(PaletteAction(id: "pull-requests", title: "Pull Requests…", symbol: "arrow.triangle.pull") { [self] in showsPullRequests = true })
+        actions.append(PaletteAction(id: "lfs", title: "Git LFS and File Locks…", symbol: "lock.doc") { [self] in showsLFS = true })
         actions.append(PaletteAction(id: "help", title: "Keyboard Shortcuts", symbol: "keyboard", hint: "⌘/") { [self] in showsHelp = true })
         actions.append(PaletteAction(id: "close-repository", title: "Close Repository", symbol: "xmark.square", hint: "⇧⌘W") { app.close() })
         actions += customCommandActions(app: app)

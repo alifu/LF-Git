@@ -117,15 +117,28 @@ struct CommitBox: View {
     }
 
     private var commitButton: some View {
-        Button(changes.amend ? "Amend" : "Commit") {
-            Task {
-                do { try await changes.commit() } catch { app.report(error) }
-            }
-        }
+        Button(changes.amend ? "Amend" : "Commit") { commitAfterCheckingLocks() }
         .buttonStyle(.prominentPill)
         .keyboardShortcut(.return, modifiers: .command)
         .disabled(!changes.canCommit)
         .accessibilityIdentifier("commit-button")
+    }
+
+    /// Asks first when a staged file is locked by somebody else in Git LFS.
+    private func commitAfterCheckingLocks() {
+        guard !repository.isPreviewing else { return }
+        repository.isPreviewing = true
+        let lfs = GitLFS(directory: repository.root)
+        let staged = repository.changeListing.staged.map(\.path)
+        let commit = {
+            app.run { try await changes.commit() }
+        }
+        Task {
+            defer { repository.isPreviewing = false }
+            guard let held = await LockWarning.check(lfs, staged: staged) else { return commit() }
+            repository.confirm(PendingConfirmation(title: "Commit files locked by someone else?", message: held,
+                                                   confirmTitle: "Commit Anyway", action: commit))
+        }
     }
 }
 

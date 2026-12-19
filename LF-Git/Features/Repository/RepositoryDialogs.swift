@@ -37,6 +37,8 @@ struct RepositoryDialogs: ViewModifier {
             .onChange(of: repository.messageEdit?.id) { messageText = repository.messageEdit?.initialText ?? "" }
             .sheet(isPresented: $repository.showsPalette) { CommandPaletteView(repository: repository, app: app) }
             .sheet(isPresented: $repository.showsHelp) { KeyboardHelpView(repository: repository) }
+            .sheet(isPresented: $repository.showsPullRequests) { PullRequestsView(repository: repository, app: app) }
+            .sheet(isPresented: $repository.showsLFS) { LFSView(repository: repository, app: app) }
             .sheet(isPresented: $repository.showsResolutions) { RecordedResolutionsView(repository: repository, app: app) }
     }
 }

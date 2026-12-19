@@ -37,6 +37,18 @@ final class ScreenshotTourUITests: GitUITestCase {
         shot(app, "merge-preview")
         app.typeKey(.escape, modifierFlags: [])
 
+        // Pull requests and Git LFS, from the Remotes section (the demo project has no server).
+        showSection("Remotes", in: app)
+        item(app, "pull-requests").click()
+        XCTAssertTrue(item(app, "pull-requests-list").waitForExistence(timeout: 10))
+        shot(app, "pull-requests")
+        app.typeKey(.escape, modifierFlags: [])
+        item(app, "lfs").click()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 1)
+        shot(app, "lfs")
+        app.typeKey(.escape, modifierFlags: [])
+
         // History with blame beside the diff.
         showSection("History", in: app)
         XCTAssertTrue(item(app, "commit-Add the greeter").waitForExistence(timeout: 10))
