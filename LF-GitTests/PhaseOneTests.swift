@@ -38,6 +38,19 @@ struct MergePreviewTextTests {
     }
 }
 
+@MainActor
+@Suite("Merge preview translation")
+struct MergePreviewTranslationTests {
+    @Test("every fragment of the preview has Indonesian text",
+          arguments: [" (binary)", ": %lld conflict", ": %lld conflicts", "… and %lld more"])
+    func fragment(key: String) throws {
+        let path = try #require(Bundle.main.path(forResource: "id", ofType: "lproj"))
+        let indonesian = try #require(Bundle(path: path))
+
+        #expect(indonesian.localizedString(forKey: key, value: "missing", table: nil) != "missing")
+    }
+}
+
 @Suite("History search fields")
 struct HistoryFilterFieldTests {
     @Test("each field fills its own part of the log filter")

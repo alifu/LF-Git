@@ -24,6 +24,46 @@
         }
       }
     },
+    " (binary)" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (biner)"
+          }
+        }
+      }
+    },
+    ": %lld conflict" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ": %lld konflik"
+          }
+        }
+      }
+    },
+    ": %lld conflicts" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ": %lld konflik"
+          }
+        }
+      }
+    },
+    "… and %lld more" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "… dan %lld lainnya"
+          }
+        }
+      }
+    },
     "‘%@’ moves to %@; the later changes stay in your files, unstaged." : {
       "localizations" : {
         "en" : {
@@ -2398,6 +2438,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Konflik"
+          }
+        }
+      }
+    },
+    "Conflicts could not be checked: %@" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konflik tidak dapat diperiksa: %@"
           }
         }
       }

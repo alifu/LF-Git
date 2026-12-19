@@ -175,6 +175,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var app: AppModel?
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        (app?.confirmDiscardingUnsavedWork() ?? true) ? .terminateNow : .terminateCancel
+        let isRelaunching = AppLanguage.isRelaunching
+        AppLanguage.isRelaunching = false
+        guard app?.confirmDiscardingUnsavedWork() ?? true else { return .terminateCancel }
+        guard isRelaunching else { return .terminateNow }
+        AppLanguage.openNewCopy { sender.reply(toApplicationShouldTerminate: true) }
+        return .terminateLater
     }
 }

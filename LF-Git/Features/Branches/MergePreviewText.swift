@@ -12,7 +12,7 @@ nonisolated enum MergePreviewText {
         let heading = preview.stoppedAt.map { String(localized: "Dry run: stops at \($0) with conflicts in \(files); later commits are not checked.") }
             ?? String(localized: "Dry run: \(files) would conflict.")
         var lines = [heading] + preview.files.prefix(listedFiles).map { "• \($0.path)\(note($0))" }
-        if count > listedFiles { lines.append("… and \(count - listedFiles) more") }
+        if count > listedFiles { lines.append(String(localized: "… and \(count - listedFiles) more")) }
         return lines.joined(separator: "\n")
     }
 
@@ -27,8 +27,9 @@ nonisolated enum MergePreviewText {
     }
 
     private static func note(_ file: MergePreview.File) -> String {
-        if file.kind == .binary { return " (binary)" }
-        guard file.conflictCount > 0 else { return "" }
-        return ": \(file.conflictCount) conflict\(file.conflictCount == 1 ? "" : "s")"
+        if file.kind == .binary { return String(localized: " (binary)") }
+        let count = file.conflictCount
+        guard count > 0 else { return "" }
+        return count == 1 ? String(localized: ": \(count) conflict") : String(localized: ": \(count) conflicts")
     }
 }

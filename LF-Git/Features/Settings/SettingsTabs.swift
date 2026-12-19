@@ -17,6 +17,7 @@ struct GeneralSettingsTab: View {
                 Picker("Language", selection: $language) {
                     ForEach(AppLanguage.allCases) { language in
                         Text(language.title).tag(language)
+                            .accessibilityIdentifier("settings-language-\(language.rawValue)")
                     }
                 }
                 .pickerStyle(.radioGroup)

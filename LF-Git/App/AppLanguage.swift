@@ -38,24 +38,26 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Opens a new copy of the app and quits this one. Quitting asks about unsaved resolutions first,
-    /// so the new copy is only opened once this one has agreed to quit.
+    /// Set while quitting in order to reopen; the app delegate then opens the new copy.
+    @MainActor static var isRelaunching = false
+
+    /// Quits, and reopens once quitting is agreed (unsaved resolutions are asked about first).
     @MainActor
     static func relaunch() {
-        let waitThenOpen = Process()
-        waitThenOpen.executableURL = URL(fileURLWithPath: "/bin/sh")
-        waitThenOpen.arguments = [
-            "-c", "while kill -0 \"$0\" 2>/dev/null; do sleep 0.2; done; open \"$1\"",
-            String(ProcessInfo.processInfo.processIdentifier), Bundle.main.bundlePath,
-        ]
-        do {
-            try waitThenOpen.run()
-        } catch {
-            NSAlert(error: error).runModal()
-            return
-        }
+        isRelaunching = true
         NSApp.terminate(nil)
-        // Still here: the quit was cancelled, so nothing should reopen later.
-        waitThenOpen.terminate()
+    }
+
+    /// macOS starts the new copy itself, so it does not die with this process or with a debugger attached to it.
+    @MainActor
+    static func openNewCopy(then quit: @escaping @MainActor () -> Void) {
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.createsNewApplicationInstance = true
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, error in
+            Task { @MainActor in
+                if let error { NSAlert(error: error).runModal() }
+                quit()
+            }
+        }
     }
 }
