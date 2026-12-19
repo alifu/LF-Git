@@ -40,6 +40,10 @@ Then open **LF-Git**, pick a repository on the dashboard (or **Clone** one), and
 The side menu on the left, the list and detail cards, and the log panel. To retake the pictures:
 `xcodebuild test -scheme LF-Git -destination 'platform=macOS' -only-testing:LF-GitUITests/ScreenshotTourUITests`, then `Scripts/docs/export-screenshots.sh`.
 
+## Languages
+
+LF-Git supports two languages: **English** (base) and **Bahasa Indonesia**. *Planned: the app is English only today.* It will follow the macOS language setting; no extra setting is needed. Missing translations fall back to English.
+
 ## Layout
 
 | Path | What |
@@ -324,6 +328,16 @@ Or, from the Terminal, remove the quarantine flag instead:
 xattr -dr com.apple.quarantine /Applications/LF-Git.app
 xattr -dr com.apple.quarantine /opt/homebrew/bin/lfgit
 ```
+
+### LF-Git won't open or run
+
+Run the check script. It only reads, and changes nothing. It tests the macOS version, the app and its quarantine flag, git, and recent crash reports:
+
+```bash
+bash Scripts/diagnose.sh
+```
+
+Without the repository, `curl -fsSL https://raw.githubusercontent.com/alifu/LF-Git/main/Scripts/diagnose.sh | bash` runs the same script. Send the output to the maintainer.
 
 ### Build from source
 
