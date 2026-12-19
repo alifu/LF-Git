@@ -15,6 +15,7 @@ public struct LFGitCommand: ParsableCommand {
             DriverCommand.self,
             InstallCommand.self,
             OpenCommand.self,
+            MCPCommand.self,
         ]
     )
 

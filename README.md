@@ -226,6 +226,8 @@ Colors come from `Design/theme.json` through `LFThemeToken`, so a redesign chang
 
 ```bash
 lfgit status                          # conflicted files: type, number of conflicts, size
+lfgit status --json                   # the same list for scripts and agents
+lfgit mcp -C path/to/repo             # MCP server over stdio (see below)
 lfgit resolve --all-current  a.txt    # also: --all-incoming, --all-both, --all-both-incoming-first, --all-base
 lfgit resolve --all-incoming --stage  # no file arguments = every conflicted file; --stage runs git add
 lfgit tui path/to/file                # interactive: [c]urrent [i]ncoming [b]oth [B]oth-reversed [a]ncestor [e]dit [k]eep [q]uit
@@ -239,6 +241,27 @@ lfgit remerge [--stage]               # already conflicted? re-merge project.pbx
 - Binary files can take a whole side (`--all-current` / `--all-incoming`).
 - `-C <dir>` works like in git. `NO_COLOR` disables colours.
 - Base sections (`--all-base`, `a` in `tui`) need `git config merge.conflictStyle diff3`; the merge driver always writes diff3 markers.
+
+### AI agents (MCP)
+
+`lfgit mcp` lets an AI agent resolve a repository's conflicts over the Model Context Protocol. It serves one repository,
+chosen when it starts. For example, with Claude Code:
+
+```bash
+claude mcp add lfgit -- lfgit mcp -C /path/to/repo
+```
+
+| Tool | What it does |
+|---|---|
+| `list_conflicts` | Conflicted files with type, number of conflicts and a `file_hash` |
+| `get_conflict` | Current, base and incoming text of one conflict (at most 64 KiB a side) |
+| `resolve_conflict` | Current, incoming, both, base or custom text for one conflict; returns the new list |
+| `remerge_project` | Semantic `project.pbxproj` merge; a preview unless `dry_run` is false |
+| `stage` | `git add`, only for files resolved through the server with no conflicts left |
+
+There is no tool to push, reset, rebase or commit. A change is refused when the file changed since the agent read it,
+and only files git reports as conflicted can be touched (not through symbolic links). Modify/delete conflicts are left to
+you. File content reaches the agent as data, but an agent can still be misled by it: review the result before you commit.
 
 ### Xcode project files
 
