@@ -29,9 +29,9 @@ struct EditConflictView: View {
             .padding(12)
             Divider()
             HStack(spacing: 1) {
-                reference(sides.currentLabel.isEmpty ? "Current" : "Current (\(sides.currentLabel))", sides.current,
+                reference(sides.currentLabel.isEmpty ? String(localized: "Current") : String(localized: "Current (\(sides.currentLabel))"), sides.current,
                           header: .conflictCurrentHeader, body: .conflictCurrentBody, identifier: "current")
-                reference(sides.incomingLabel.isEmpty ? "Incoming" : "Incoming (\(sides.incomingLabel))", sides.incoming,
+                reference(sides.incomingLabel.isEmpty ? String(localized: "Incoming") : String(localized: "Incoming (\(sides.incomingLabel))"), sides.incoming,
                           header: .conflictIncomingHeader, body: .conflictIncomingBody, identifier: "incoming")
             }
             .frame(height: 130)

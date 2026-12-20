@@ -8,7 +8,7 @@ struct LayoutSettingsTab: View {
 
     var body: some View {
         SettingsPage {
-            SettingsCard("Changes", description: "How the Changes section shows the file list and the diff.") {
+            SettingsCard(String(localized: "Changes"), description: String(localized: "How the Changes section shows the file list and the diff.")) {
                 Picker("Changes layout", selection: $changesRaw) {
                     ForEach(ChangesLayout.allCases) { layout in
                         Text(layout.title).tag(layout.rawValue)
@@ -18,8 +18,8 @@ struct LayoutSettingsTab: View {
                 .labelsHidden()
                 .accessibilityIdentifier("layout-changes-picker")
             }
-            SettingsCard("Lists",
-                         description: "How the list sections lay out the list and the details. Applies to Branches, History, Stash, Tags and Reflog.") {
+            SettingsCard(String(localized: "Lists"),
+                         description: String(localized: "How the list sections lay out the list and the details. Applies to Branches, History, Stash, Tags and Reflog.")) {
                 Picker("Lists layout", selection: $listsRaw) {
                     ForEach(ListsLayout.allCases) { layout in
                         Text(layout.title).tag(layout.rawValue)
@@ -29,7 +29,7 @@ struct LayoutSettingsTab: View {
                 .labelsHidden()
                 .accessibilityIdentifier("layout-lists-picker")
             }
-            SettingsCard("Reflog", description: "Show the Reflog as a timeline grouped by day, instead of a plain list.") {
+            SettingsCard(String(localized: "Reflog"), description: String(localized: "Show the Reflog as a timeline grouped by day, instead of a plain list.")) {
                 Toggle("Reflog as a timeline", isOn: $reflogIsTimeline)
                     .accessibilityIdentifier("layout-timeline-toggle")
             }

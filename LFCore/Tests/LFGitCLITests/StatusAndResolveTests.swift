@@ -39,6 +39,26 @@ struct StatusTests {
         #expect(console.output.contains("binary"))
     }
 
+    @Test("--json lists path, type and conflict count, and an empty list when clean")
+    func json() throws {
+        let fixture = try GitFixture()
+        try fixture.commit("a.txt", "1\n")
+        let clean = BufferConsole()
+        _ = try StatusCommand.parse(["-C", fixture.path, "--json"]).execute(console: clean)
+        #expect(clean.output == "{\"files\":[]}\n")
+
+        let conflicted = try GitFixture()
+        try conflicted.makeConflicts([
+            .text("dir/a.txt"),
+            ConflictSpec(path: "logo.png", base: [0, 1], ours: [0, 2], theirs: [0, 3]),
+        ])
+        let console = BufferConsole()
+        _ = try StatusCommand.parse(["-C", conflicted.path, "--json"]).execute(console: console)
+
+        #expect(console.output == "{\"files\":[{\"conflicts\":1,\"path\":\"dir/a.txt\",\"type\":\"text\"},"
+            + "{\"path\":\"logo.png\",\"type\":\"binary\"}]}\n")
+    }
+
     @Test("outside a repository the command fails")
     func notARepository() {
         let box = Sandbox()

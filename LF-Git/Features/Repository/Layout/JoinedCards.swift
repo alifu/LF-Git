@@ -46,7 +46,7 @@ struct CloseButton: View {
     JoinedCards {
         CardHeader("Commits", symbol: "clock", count: 12)
     } trailing: {
-        EmptyPane("Nothing selected", symbol: "doc.text", message: "Select something to preview.")
+        EmptyPane(String(localized: "Nothing selected"), symbol: "doc.text", message: String(localized: "Select something to preview."))
             .background(DotGridBackground())
     }
     .lfCard()

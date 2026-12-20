@@ -58,10 +58,10 @@ struct HooksPanelView: View {
         case .running:
             HStack(spacing: 4) { ProgressView().controlSize(.small); Text("\(run.title) running…") }.font(.caption)
         case .passed:
-            Label("\(run.title) passed" + durationText(run), systemImage: "checkmark.circle.fill")
+            Label(String(localized: "\(run.title) passed") + durationText(run), systemImage: "checkmark.circle.fill")
                 .font(.caption).foregroundStyle(.green)
         case .failed(let reason):
-            Label("\(run.title) failed" + durationText(run), systemImage: "xmark.octagon.fill")
+            Label(String(localized: "\(run.title) failed") + durationText(run), systemImage: "xmark.octagon.fill")
                 .font(.caption).foregroundStyle(.red).help(reason)
         }
     }
@@ -82,9 +82,9 @@ struct HooksPanelView: View {
     }
 
     private var outputText: String {
-        guard let run = shown else { return "No hook has run yet." }
-        let suffix = run.isTruncated ? "\n… output truncated" : ""
-        if run.text.isEmpty { return run.state == .running ? "Waiting for output…" : "The hooks printed nothing." }
+        guard let run = shown else { return String(localized: "No hook has run yet.") }
+        let suffix = run.isTruncated ? String(localized: "\n… output truncated") : ""
+        if run.text.isEmpty { return run.state == .running ? String(localized: "Waiting for output…") : String(localized: "The hooks printed nothing.") }
         return run.text + suffix
     }
 }

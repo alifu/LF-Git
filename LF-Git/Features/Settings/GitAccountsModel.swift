@@ -44,7 +44,7 @@ final class GitAccountsModel {
             try credentials.save(account, password: password)
             accounts = accounts.filter { $0.id != account.id } + [account]
             persist()
-            report("Saved \(account.id) in your git credential helper.")
+            report(String(localized: "Saved \(account.id) in your git credential helper."))
             return true
         } catch {
             report(error.localizedDescription, isError: true)
@@ -63,7 +63,7 @@ final class GitAccountsModel {
             try credentials.remove(account)
             accounts = accounts.filter { $0 != account }
             persist()
-            report("Removed \(account.id).")
+            report(String(localized: "Removed \(account.id)."))
         } catch {
             report(error.localizedDescription, isError: true)
         }

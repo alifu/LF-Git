@@ -48,6 +48,7 @@ struct ChangeRow: View {
             .buttonStyle(.borderless)
             .help(staged ? "Unstage \(name) (Space)" : "Stage \(name) (Space)")
             .accessibilityIdentifier("\(staged ? "unstage" : "stage")-\(change.path)")
+            .accessibilityLabel(staged ? String(localized: "Unstage \(name)") : String(localized: "Stage \(name)"))
         }
         .padding(.vertical, 1)
         .contextMenu {
@@ -84,15 +85,15 @@ struct ChangeRow: View {
 
     private func ignore(_ scope: IgnoreScope) {
         let path = change.path
-        app.run { try await repository.perform("Ignoring…") { client, _ in try client.ignore([path], scope: scope) } }
+        app.run { try await repository.perform(String(localized: "Ignoring…")) { client, _ in try client.ignore([path], scope: scope) } }
     }
 
     private func stash(includeUntracked: Bool) {
         let path = change.path
-        repository.ask(PendingPrompt(title: "Stash \(name)", message: "A name helps you find it later (optional).",
-                                     placeholder: "Message", confirmTitle: "Stash") { message in
+        repository.ask(PendingPrompt(title: String(localized: "Stash \(name)"), message: String(localized: "A name helps you find it later (optional)."),
+                                     placeholder: String(localized: "Message"), confirmTitle: String(localized: "Stash")) { message in
             app.run {
-                try await repository.perform("Stashing…") { client, _ in
+                try await repository.perform(String(localized: "Stashing…")) { client, _ in
                     try client.stashPush(message: message, includeUntracked: includeUntracked, paths: [path])
                 }
             }

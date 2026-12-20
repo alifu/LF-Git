@@ -32,6 +32,15 @@ enum LogFilter: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    var title: String {
+        switch self {
+        case .all: String(localized: "All")
+        case .git: String(localized: "Git")
+        case .actions: String(localized: "Actions")
+        case .problems: String(localized: "Problems")
+        }
+    }
+
     func includes(_ event: LogEvent) -> Bool {
         switch self {
         case .all: true

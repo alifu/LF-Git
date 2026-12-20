@@ -104,7 +104,7 @@ final class AppModel {
               let path = lastOpenedRepository else { return }
         let url = URL(fileURLWithPath: path)
         guard (try? RepositoryModel.open(at: url)) != nil else {
-            restoreNote = "\(url.lastPathComponent) is no longer at \(url.deletingLastPathComponent().path)."
+            restoreNote = String(localized: "\(url.lastPathComponent) is no longer at \(url.deletingLastPathComponent().path).")
             removeFromRecents(path)
             return
         }
@@ -129,7 +129,7 @@ final class AppModel {
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
         panel.prompt = "Open"
-        panel.message = "Choose a git repository with conflicts to resolve."
+        panel.message = String(localized: "Choose a git repository with conflicts to resolve.")
         if panel.runModal() == .OK, let url = panel.url {
             open(url)
         }
@@ -160,11 +160,11 @@ final class AppModel {
     func confirmDiscardingUnsavedWork() -> Bool {
         guard let repository, repository.hasUnsavedChanges else { return true }
         let alert = NSAlert()
-        alert.messageText = "Discard unsaved resolutions?"
-        alert.informativeText = "These files have resolutions that are not saved yet:\n"
+        alert.messageText = String(localized: "Discard unsaved resolutions?")
+        alert.informativeText = String(localized: "These files have resolutions that are not saved yet:\n")
             + repository.unsavedFiles.joined(separator: "\n")
         alert.addButton(withTitle: "Cancel")
-        alert.addButton(withTitle: "Discard")
+        alert.addButton(withTitle: String(localized: "Discard"))
         alert.alertStyle = .warning
         return alert.runModal() == .alertSecondButtonReturn
     }
@@ -175,6 +175,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var app: AppModel?
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        (app?.confirmDiscardingUnsavedWork() ?? true) ? .terminateNow : .terminateCancel
+        let isRelaunching = AppLanguage.isRelaunching
+        AppLanguage.isRelaunching = false
+        guard app?.confirmDiscardingUnsavedWork() ?? true else { return .terminateCancel }
+        guard isRelaunching else { return .terminateNow }
+        AppLanguage.openNewCopy { sender.reply(toApplicationShouldTerminate: true) }
+        return .terminateLater
     }
 }

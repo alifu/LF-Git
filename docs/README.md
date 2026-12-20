@@ -3,6 +3,8 @@
 Where things live, and how a user action travels from a click to a git command. The user-facing description is in
 the [top-level README](../README.md); these pages are for people changing the code.
 
+Looking for what the app looks like? See the [screenshot gallery](images/README.md).
+
 | Page | Read it for |
 |---|---|
 | [architecture.md](architecture.md) | the layers, the models, how an action runs, how the window follows git |

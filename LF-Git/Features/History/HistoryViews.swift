@@ -10,12 +10,40 @@ struct HistorySidebar: View {
 
     private var history: HistoryModel { repository.history }
 
-    enum FilterField: String, CaseIterable, Identifiable {
+    nonisolated enum FilterField: String, CaseIterable, Identifiable {
         case message = "Message"
         case author = "Author"
         case path = "File"
+        case changedText = "Changed text"
+        case changedPattern = "Changed regex"
 
         var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .message: String(localized: "Message")
+            case .author: String(localized: "Author")
+            case .path: String(localized: "File")
+            case .changedText: String(localized: "Changed text")
+            case .changedPattern: String(localized: "Changed regex")
+            }
+        }
+
+        func filter(for query: String) -> GitLogFilter {
+            let text = query.trimmingCharacters(in: .whitespaces)
+            var filter = GitLogFilter()
+            guard !text.isEmpty else { return filter }
+            switch self {
+            case .message: filter.message = text
+            case .author: filter.author = text
+            case .path:
+                filter.path = text
+                filter.followRenames = true
+            case .changedText: filter.changedText = text
+            case .changedPattern: filter.changedPattern = text
+            }
+            return filter
+        }
     }
 
     var body: some View {
@@ -48,7 +76,7 @@ struct HistorySidebar: View {
                     .help("Clear the filter")
                 }
                 Picker("Search in", selection: $field) {
-                    ForEach(FilterField.allCases) { Text($0.rawValue).tag($0) }
+                    ForEach(FilterField.allCases) { Text($0.title).tag($0) }
                 }
                 .labelsHidden()
                 .pickerStyle(.menu)
@@ -78,19 +106,36 @@ struct HistorySidebar: View {
     }
 
     private func applyFilter() {
-        let text = query.trimmingCharacters(in: .whitespaces)
-        var filter = GitLogFilter()
-        if !text.isEmpty {
-            switch field {
-            case .message: filter.message = text
-            case .author: filter.author = text
-            case .path:
-                filter.path = text
-                filter.followRenames = true
-            }
-        }
-        history.filter = filter
+        history.filter = field.filter(for: query)
         Task { await history.reload() }
+    }
+}
+
+private struct SignatureBadge: View {
+    let signature: GitSignature
+
+    var body: some View {
+        Label(title, systemImage: symbol)
+            .font(.caption)
+            .foregroundStyle(.theme(signature.status == .bad ? .danger : (signature.status == .verified ? .accentText : .warning)))
+            .accessibilityIdentifier("signature-badge")
+    }
+
+    private var title: String {
+        let by = signature.signer.isEmpty ? "" : " · \(signature.signer)"
+        return switch signature.status {
+        case .verified: String(localized: "Verified") + by
+        case .unverified: String(localized: "Signed, not verified") + by
+        case .bad: String(localized: "Bad signature") + by
+        }
+    }
+
+    private var symbol: String {
+        switch signature.status {
+        case .verified: "checkmark.seal.fill"
+        case .unverified: "seal"
+        case .bad: "xmark.seal.fill"
+        }
     }
 }
 
@@ -310,6 +355,7 @@ struct HistoryDetailView: View {
     private func header(_ commit: GitCommit) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(commit.subject).font(.headline).foregroundStyle(.theme(.text)).textSelection(.enabled)
+            if let signature = model.signature { SignatureBadge(signature: signature) }
             Text("\(commit.authorName) <\(commit.authorEmail)> · \(commit.date.formatted(date: .abbreviated, time: .shortened))")
                 .font(.callout)
                 .foregroundStyle(.theme(.textSubtle))

@@ -147,7 +147,7 @@ struct EmptyPane<Actions: View>: View {
         }
         .frame(width: 280)
         .lfCard()
-        EmptyPane("No branch selected", symbol: "arrow.triangle.branch", message: "Choose a branch in the list.")
+        EmptyPane(String(localized: "No branch selected"), symbol: "arrow.triangle.branch", message: String(localized: "Choose a branch in the list."))
             .background(DotGridBackground())
             .lfCard()
     }

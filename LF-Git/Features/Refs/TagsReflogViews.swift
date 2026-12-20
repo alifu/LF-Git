@@ -15,14 +15,14 @@ struct TagsSidebar: View {
             }
             List(selection: $repository.tagSelection) {
                 ForEach(repository.tags) { tag in
-                    SimpleRow(symbol: tag.isAnnotated ? "tag.fill" : "tag", title: tag.name,
+                    SimpleRow(symbol: tag.isAnnotated ? "tag.fill" : "tag", symbolLabel: tag.isAnnotated ? String(localized: "Annotated tag") : nil, title: tag.name,
                               subtitle: tag.message, trailing: String(tag.commit.prefix(7)), identifier: "tag-\(tag.name)")
                         .tag(tag.id)
                         .contextMenu { menu(for: tag) }
                 }
             }
             .listStyle(.sidebar)
-            .emptyOverlay(repository.tags.isEmpty, "No tags", symbol: "tag")
+            .emptyOverlay(repository.tags.isEmpty, String(localized: "No tags"), symbol: "tag")
             .accessibilityIdentifier("tags-list")
         }
         .onChange(of: repository.tagSelection, initial: true) { show() }
@@ -42,28 +42,28 @@ struct TagsSidebar: View {
 
     @ViewBuilder
     private func menu(for tag: GitTag) -> some View {
-        Button("Checkout (Detached HEAD)") { act("Checking out…") { try $0.git.run(["switch", "--detach", "refs/tags/\(tag.name)"]) } }
+        Button("Checkout (Detached HEAD)") { act(String(localized: "Checking out…")) { try $0.git.run(["switch", "--detach", "refs/tags/\(tag.name)"]) } }
         Button("New Branch from Tag…") { branch(from: tag) }
         Divider()
         ForEach(repository.remotes) { remote in
             Button("Push to \(remote.name)") {
                 app.run {
-                    try await repository.perform("Pushing tag…", cancellable: true, serialized: false) { client, token in
+                    try await repository.perform(String(localized: "Pushing tag…"), cancellable: true, serialized: false) { client, token in
                         try client.pushTag(tag.name, to: remote.name, cancellation: token)
                     }
                 }
             }
         }
         Button("Delete…", role: .destructive) {
-            repository.confirm(PendingConfirmation(title: "Delete tag \(tag.name)?", message: "Only the local tag is deleted.",
-                                                   confirmTitle: "Delete Tag") { act("Deleting tag…") { try $0.deleteTag(tag.name) } })
+            repository.confirm(PendingConfirmation(title: String(localized: "Delete tag \(tag.name)?"), message: String(localized: "Only the local tag is deleted."),
+                                                   confirmTitle: String(localized: "Delete Tag")) { act(String(localized: "Deleting tag…")) { try $0.deleteTag(tag.name) } })
         }
         ForEach(repository.remotes) { remote in
             Button("Delete on \(remote.name)…", role: .destructive) {
-                repository.confirm(PendingConfirmation(title: "Delete \(tag.name) on \(remote.name)?", message: "The tag is removed from the remote repository.",
-                                                       confirmTitle: "Delete on Remote") {
+                repository.confirm(PendingConfirmation(title: String(localized: "Delete \(tag.name) on \(remote.name)?"), message: String(localized: "The tag is removed from the remote repository."),
+                                                       confirmTitle: String(localized: "Delete on Remote")) {
                     app.run {
-                        try await repository.perform("Deleting remote tag…", cancellable: true, serialized: false) { client, token in
+                        try await repository.perform(String(localized: "Deleting remote tag…"), cancellable: true, serialized: false) { client, token in
                             try client.deleteRemoteTag(tag.name, on: remote.name, cancellation: token)
                         }
                     }
@@ -79,21 +79,21 @@ struct TagsSidebar: View {
     }
 
     private func newTag(annotated: Bool) {
-        repository.ask(PendingPrompt(title: annotated ? "New Annotated Tag" : "New Tag", message: "At the current commit.",
-                                     placeholder: "Tag name", confirmTitle: annotated ? "Next" : "Create") { name in
+        repository.ask(PendingPrompt(title: annotated ? String(localized: "New Annotated Tag") : String(localized: "New Tag"), message: String(localized: "At the current commit."),
+                                     placeholder: String(localized: "Tag name"), confirmTitle: annotated ? String(localized: "Next") : String(localized: "Create")) { name in
             let name = name.trimmingCharacters(in: .whitespaces)
             guard annotated else {
-                act("Tagging…") { try $0.createTag(name) }
+                act(String(localized: "Tagging…")) { try $0.createTag(name) }
                 return
             }
-            repository.messageEdit = PendingMessageEdit(title: "Message for \(name)", initialText: "", confirmTitle: "Create Tag") { text in
-                act("Tagging…") { try $0.createTag(name, message: text) }
+            repository.messageEdit = PendingMessageEdit(title: String(localized: "Message for \(name)"), initialText: "", confirmTitle: String(localized: "Create Tag")) { text in
+                act(String(localized: "Tagging…")) { try $0.createTag(name, message: text) }
             }
         })
     }
 
     private func branch(from tag: GitTag) {
-        repository.ask(PendingPrompt(title: "New Branch from \(tag.name)", message: "", placeholder: "Branch name", confirmTitle: "Create") { name in
+        repository.ask(PendingPrompt(title: String(localized: "New Branch from \(tag.name)"), message: "", placeholder: String(localized: "Branch name"), confirmTitle: String(localized: "Create")) { name in
             app.run { try await repository.createBranch(name.trimmingCharacters(in: .whitespaces), from: "refs/tags/\(tag.name)") }
         })
     }
@@ -139,7 +139,7 @@ struct ReflogSidebar: View {
                 }
             }
             .listStyle(.sidebar)
-            .emptyOverlay(repository.reflog.isEmpty, "Nothing in the reflog", symbol: "arrow.uturn.backward.circle")
+            .emptyOverlay(repository.reflog.isEmpty, String(localized: "Nothing in the reflog"), symbol: "arrow.uturn.backward.circle")
             .accessibilityIdentifier("reflog-list")
         }
         .onChange(of: repository.reflogSelection, initial: true) { show() }
@@ -162,9 +162,9 @@ struct ReflogSidebar: View {
 
     @ViewBuilder
     private func menu(for entry: GitReflogEntry) -> some View {
-        Button("Checkout (Detached HEAD)") { act("Checking out…") { try $0.git.run(["switch", "--detach", entry.hash]) } }
+        Button("Checkout (Detached HEAD)") { act(String(localized: "Checking out…")) { try $0.git.run(["switch", "--detach", entry.hash]) } }
         Button("New Branch from Here…") {
-            repository.ask(PendingPrompt(title: "New Branch", message: "At \(entry.shortHash).", placeholder: "Branch name", confirmTitle: "Create") { name in
+            repository.ask(PendingPrompt(title: String(localized: "New Branch"), message: String(localized: "At \(entry.shortHash)."), placeholder: String(localized: "Branch name"), confirmTitle: String(localized: "Create")) { name in
                 app.run { try await repository.createBranch(name.trimmingCharacters(in: .whitespaces), from: entry.hash) }
             })
         }
@@ -180,10 +180,10 @@ struct ReflogSidebar: View {
     }
 
     private func reset(_ entry: GitReflogEntry, _ mode: ResetMode) {
-        let run = { act("Resetting…") { try $0.reset(to: entry.hash, mode: mode) } }
+        let run = { act(String(localized: "Resetting…")) { try $0.reset(to: entry.hash, mode: mode) } }
         if mode == .hard {
-            repository.confirm(PendingConfirmation(title: "Hard reset to \(entry.shortHash)?", message: "Uncommitted changes are lost.",
-                                                   confirmTitle: "Hard Reset", action: run))
+            repository.confirm(PendingConfirmation(title: String(localized: "Hard reset to \(entry.shortHash)?"), message: String(localized: "Uncommitted changes are lost."),
+                                                   confirmTitle: String(localized: "Hard Reset"), action: run))
         } else {
             run()
         }

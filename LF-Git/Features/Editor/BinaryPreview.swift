@@ -7,7 +7,7 @@ import UniformTypeIdentifiers
 struct BinaryPreview: View {
     let version: BinaryVersion
     let fileName: String
-    var missingText = "Deleted on this side"
+    var missingText = String(localized: "Deleted on this side")
 
     var body: some View {
         switch version.kind {

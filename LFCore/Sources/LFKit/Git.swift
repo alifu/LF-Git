@@ -164,7 +164,8 @@ public struct Git: Sendable {
         let outputHandle = try open(outputURL, forWriting: true, what: "output")
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-        process.arguments = ["git"] + arguments
+        // Signature text that `log.showSignature` adds would be read as part of the first field of every record.
+        process.arguments = ["git", "-c", "log.showSignature=false"] + arguments
         process.currentDirectoryURL = directory
         process.environment = Self.inheritedEnvironment
             .merging(environment) { _, new in new }

@@ -39,8 +39,8 @@ nonisolated enum DayGrouping {
 
     static func title(of day: Date, calendar: Calendar, now: Date) -> String {
         let today = calendar.startOfDay(for: now)
-        if day == today { return "Today" }
-        if let yesterday = calendar.date(byAdding: .day, value: -1, to: today), day == yesterday { return "Yesterday" }
+        if day == today { return String(localized: "Today") }
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: today), day == yesterday { return String(localized: "Yesterday") }
         var style = Date.FormatStyle(date: .abbreviated, time: .omitted)
         style.calendar = calendar
         style.timeZone = calendar.timeZone

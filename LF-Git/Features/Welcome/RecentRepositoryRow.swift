@@ -66,7 +66,7 @@ struct RecentRepositoryRow: View {
                 } else if summary.hasUnfinishedOperation {
                     Chip(text: "in progress", token: .danger)
                 } else if summary.changeCount > 0 {
-                    Chip(text: summary.changeCount == 1 ? "1 change" : "\(summary.changeCount.formatted()) changes", token: .warning)
+                    Chip(text: summary.changeCount == 1 ? "1 change" : String(localized: "\(summary.changeCount.formatted()) changes"), token: .warning)
                 } else {
                     Chip(text: "clean", token: .textSubtle)
                 }

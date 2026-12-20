@@ -20,9 +20,12 @@ public struct StatusCommand: ParsableCommand {
 
     @OptionGroup public var global: GlobalOptions
 
+    @Flag(help: "Print the conflicted files as JSON, for scripts and agents.")
+    var json = false
+
     public init() {}
 
-    private enum Kind {
+    enum Kind {
         case project(conflicts: Int)
         case text(conflicts: Int)
         case binary
@@ -37,12 +40,16 @@ public struct StatusCommand: ParsableCommand {
         let git = global.git
         let root = try git.repositoryRoot()
         let paths = try Git(directory: root).conflictedPaths()
+        if json {
+            console.line(try Self.json(Self.entries(paths, root: root, git: git)))
+            return 0
+        }
         guard !paths.isEmpty else {
             console.line("No conflicted files.")
             return 0
         }
         console.line(plural(paths.count, "conflicted file"))
-        let rows = paths.map { (path: $0, kind: describe(root.appendingPathComponent($0).path, git: git)) }
+        let rows = paths.map { (path: $0, kind: Self.describe(root.appendingPathComponent($0).path, git: git)) }
         let width = rows.map(\.path.count).max() ?? 0
         for row in rows {
             console.line(format(row.path, kind: row.kind, width: width, palette: console.palette,
@@ -54,7 +61,33 @@ public struct StatusCommand: ParsableCommand {
         return 0
     }
 
-    private func describe(_ absolutePath: String, git: Git) -> Kind {
+    /// One conflicted file as scripts see it.
+    struct Entry: Encodable {
+        let path: String
+        /// `text`, `pbxproj`, `binary` or `unreadable`.
+        let type: String
+        /// Absent for binary and unreadable files.
+        let conflicts: Int?
+    }
+
+    static func entries(_ paths: [String], root: URL, git: Git) -> [Entry] {
+        paths.map { path in
+            switch describe(root.appendingPathComponent(path).path, git: git) {
+            case .project(let count): Entry(path: path, type: "pbxproj", conflicts: count)
+            case .text(let count): Entry(path: path, type: "text", conflicts: count)
+            case .binary: Entry(path: path, type: "binary", conflicts: nil)
+            case .unreadable: Entry(path: path, type: "unreadable", conflicts: nil)
+            }
+        }
+    }
+
+    static func json(_ entries: [Entry]) throws -> String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        return String(decoding: try encoder.encode(["files": entries]), as: UTF8.self)
+    }
+
+    static func describe(_ absolutePath: String, git: Git) -> Kind {
         do {
             if try LFFileProbe(path: absolutePath).kind == .binary {
                 return .binary

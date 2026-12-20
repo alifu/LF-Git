@@ -22,7 +22,7 @@ struct InlineWorkspace: View {
     private var changesCard: some View {
         HStack(spacing: 0) {
             VStack(spacing: 0) {
-                CardHeader(RepositorySection.changes.rawValue, symbol: RepositorySection.changes.symbol,
+                CardHeader(RepositorySection.changes.title, symbol: RepositorySection.changes.symbol,
                            count: repository.badgeCount(for: .changes))
                 ChangesSidebar(repository: repository, app: app, showsCommitBox: false)
             }
@@ -46,7 +46,7 @@ struct InlineWorkspace: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Chrome.gutter) {
                 VStack(spacing: 0) {
-                    CardHeader("Commit", symbol: "checkmark.circle")
+                    CardHeader(String(localized: "Commit"), symbol: "checkmark.circle")
                     CommitBox(repository: repository, app: app)
                 }
                 .lfCard()

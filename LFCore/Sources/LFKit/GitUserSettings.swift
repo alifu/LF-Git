@@ -7,8 +7,18 @@ public struct GitUserSettings: Equatable, Sendable {
     public var email: String
     /// `http.sslVerify`: check the server certificate of https remotes. Only switch off for a server you trust.
     public var verifiesSSL: Bool
+    /// `commit.gpgsign`.
+    public var signsCommits: Bool
+    /// `gpg.format`: empty (OpenPGP, git's default), `ssh` or `x509`.
+    public var signingFormat: String
+    /// `user.signingkey`: a GPG key id, or the path of an SSH public key.
+    public var signingKey: String
 
-    public init(name: String, email: String, verifiesSSL: Bool) {
+    public init(name: String, email: String, verifiesSSL: Bool, signsCommits: Bool = false, signingFormat: String = "",
+                signingKey: String = "") {
+        self.signsCommits = signsCommits
+        self.signingFormat = signingFormat
+        self.signingKey = signingKey
         self.name = name
         self.email = email
         self.verifiesSSL = verifiesSSL
@@ -17,11 +27,13 @@ public struct GitUserSettings: Equatable, Sendable {
     public enum Problem: Error, Equatable, LocalizedError, Sendable {
         case multiline
         case invalidEmail
+        case missingSigningKey
 
         public var errorDescription: String? {
             switch self {
             case .multiline: "Name and email must be a single line."
             case .invalidEmail: "The email address must look like name@example.com."
+            case .missingSigningKey: "Signing with SSH needs a key: enter the path of a public key."
             }
         }
     }
@@ -29,6 +41,9 @@ public struct GitUserSettings: Equatable, Sendable {
     private static let nameKey = "user.name"
     private static let emailKey = "user.email"
     private static let sslKey = "http.sslVerify"
+    private static let signKey = "commit.gpgsign"
+    private static let formatKey = "gpg.format"
+    private static let signingKeyKey = "user.signingkey"
 
     /// - Parameter configFile: a file to use instead of `~/.gitconfig` (for tests).
     public static func load(configFile: URL? = nil) throws(GitError) -> GitUserSettings {
@@ -39,7 +54,9 @@ public struct GitUserSettings: Equatable, Sendable {
         }
         let ssl = try value(sslKey).lowercased()
         return GitUserSettings(name: try value(nameKey), email: try value(emailKey),
-                               verifiesSSL: !["false", "no", "off", "0"].contains(ssl))
+                               verifiesSSL: !["false", "no", "off", "0"].contains(ssl),
+                               signsCommits: ["true", "yes", "on", "1"].contains(try value(signKey).lowercased()),
+                               signingFormat: try value(formatKey), signingKey: try value(signingKeyKey))
     }
 
     /// Writes the settings globally. Empty name or email, and verification left on, remove the entry so git's
@@ -49,6 +66,10 @@ public struct GitUserSettings: Equatable, Sendable {
         let email = email.trimmingCharacters(in: .whitespaces)
         guard !name.contains(where: \.isNewline), !email.contains(where: \.isNewline) else { throw Problem.multiline }
         guard email.isEmpty || (email.contains("@") && !email.contains(" ")) else { throw Problem.invalidEmail }
+
+        let signingKey = signingKey.trimmingCharacters(in: .whitespaces)
+        guard !signingKey.contains(where: \.isNewline) else { throw Problem.multiline }
+        guard !(signsCommits && signingFormat == "ssh" && signingKey.isEmpty) else { throw Problem.missingSigningKey }
 
         let git = Self.makeGit()
         let environment = Self.environment(configFile)
@@ -63,6 +84,9 @@ public struct GitUserSettings: Equatable, Sendable {
         try set(Self.nameKey, name.isEmpty ? nil : name)
         try set(Self.emailKey, email.isEmpty ? nil : email)
         try set(Self.sslKey, verifiesSSL ? nil : "false")
+        try set(Self.signKey, signsCommits ? "true" : nil)
+        try set(Self.formatKey, signingFormat.isEmpty ? nil : signingFormat)
+        try set(Self.signingKeyKey, signingKey.isEmpty ? nil : signingKey)
     }
 
     private static func makeGit() -> Git {

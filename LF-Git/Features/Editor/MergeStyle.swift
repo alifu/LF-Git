@@ -1,3 +1,4 @@
+import Foundation
 import LFKit
 
 /// How the conflict editor lays out a conflict (Settings › General).
@@ -18,8 +19,8 @@ nonisolated enum MergeStyle: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .inline: "VS Code: both sides inline"
-        case .threePane: "JetBrains: three panes, result in the middle"
+        case .inline: String(localized: "VS Code: both sides inline")
+        case .threePane: String(localized: "JetBrains: three panes, result in the middle")
         }
     }
 }
@@ -30,9 +31,9 @@ nonisolated enum MergePane: Int, CaseIterable, Sendable {
 
     var title: String {
         switch self {
-        case .current: "Current"
-        case .result: "Result"
-        case .incoming: "Incoming"
+        case .current: String(localized: "Current")
+        case .result: String(localized: "Result")
+        case .incoming: String(localized: "Incoming")
         }
     }
 }

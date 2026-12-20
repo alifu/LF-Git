@@ -8,6 +8,9 @@ final class GitSettingsModel {
     var name = ""
     var email = ""
     var verifiesSSL = true
+    var signsCommits = false
+    var signingFormat = ""
+    var signingKey = ""
     private(set) var message: String?
     private(set) var isError = false
     private let configFile: URL?
@@ -20,7 +23,8 @@ final class GitSettingsModel {
     var hasChanges: Bool { saved != current }
 
     private var current: GitUserSettings {
-        GitUserSettings(name: name, email: email, verifiesSSL: verifiesSSL)
+        GitUserSettings(name: name, email: email, verifiesSSL: verifiesSSL, signsCommits: signsCommits,
+                        signingFormat: signingFormat, signingKey: signingKey)
     }
 
     func load() {
@@ -29,6 +33,9 @@ final class GitSettingsModel {
             name = settings.name
             email = settings.email
             verifiesSSL = settings.verifiesSSL
+            signsCommits = settings.signsCommits
+            signingFormat = settings.signingFormat
+            signingKey = settings.signingKey
             saved = settings
             message = nil
         } catch {
@@ -40,7 +47,7 @@ final class GitSettingsModel {
         do {
             try current.save(configFile: configFile)
             saved = current
-            message = "Saved to ~/.gitconfig"
+            message = String(localized: "Saved to ~/.gitconfig")
             isError = false
         } catch {
             report(error)

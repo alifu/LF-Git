@@ -184,7 +184,7 @@ final class CloneModel {
         case .needsLogin:
             stopWatchingNetwork()
             if credentials != nil {
-                message = url.transport == .ssh ? nil : "The server refused that login. Check the user name and the token or password."
+                message = url.transport == .ssh ? nil : String(localized: "The server refused that login. Check the user name and the token or password.")
                 activeCredentials = nil
             }
             if username.isEmpty, let host = url.host { username = accounts.account(forHost: host)?.username ?? "" }
@@ -195,11 +195,11 @@ final class CloneModel {
             scheduleRetry(url, credentials, attempt: attempt)
         case .notFound:
             stopWatchingNetwork()
-            message = "There is no repository at this address, or your account cannot see it."
+            message = String(localized: "There is no repository at this address, or your account cannot see it.")
             state = .idle
         case .other(let text):
             stopWatchingNetwork()
-            message = text.isEmpty ? "The server did not answer as a git server." : text
+            message = text.isEmpty ? String(localized: "The server did not answer as a git server.") : text
             state = .idle
         }
     }
@@ -307,7 +307,7 @@ final class CloneModel {
                 state = .needsLogin
             } else {
                 message = RemoteFailure.classify(error) == .unreachable
-                    ? "The server stopped answering. If it needs a VPN, check the connection and clone again."
+                    ? String(localized: "The server stopped answering. If it needs a VPN, check the connection and clone again.")
                     : error.description
                 state = .ready
             }

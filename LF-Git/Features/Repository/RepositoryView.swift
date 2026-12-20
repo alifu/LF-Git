@@ -73,7 +73,7 @@ struct RepositoryView: View {
     private var splitView: some View {
         NavigationSplitView {
             VStack(spacing: 0) {
-                CardHeader(repository.section.rawValue, symbol: repository.section.symbol,
+                CardHeader(repository.section.title, symbol: repository.section.symbol,
                            count: repository.badgeCount(for: repository.section))
                 sidebar
             }
@@ -178,20 +178,20 @@ struct RepositoryView: View {
         case .history:
             HistoryDetailView(repository: repository, app: app, model: repository.history)
         case .stash:
-            CommitViewerDetail(repository: repository, app: app, emptyTitle: "Select a stash")
+            CommitViewerDetail(repository: repository, app: app, emptyTitle: String(localized: "Select a stash"))
         case .tags:
-            CommitViewerDetail(repository: repository, app: app, emptyTitle: "Select a tag")
+            CommitViewerDetail(repository: repository, app: app, emptyTitle: String(localized: "Select a tag"))
         case .reflog:
-            CommitViewerDetail(repository: repository, app: app, emptyTitle: "Select a reflog entry")
+            CommitViewerDetail(repository: repository, app: app, emptyTitle: String(localized: "Select a reflog entry"))
         case .remotes:
             RemotesDetail(repository: repository, app: app)
         case .worktrees:
-            EmptyPane("Worktrees", symbol: "square.stack.3d.up",
-                      message: "Each worktree is another checkout of this repository. Right-click one to open it.")
+            EmptyPane(String(localized: "Worktrees"), symbol: "square.stack.3d.up",
+                      message: String(localized: "Each worktree is another checkout of this repository. Right-click one to open it."))
                 .background(DotGridBackground())
         case .submodules:
-            EmptyPane("Submodules", symbol: "shippingbox",
-                      message: "Repositories nested inside this one. Right-click one to update or open it.")
+            EmptyPane(String(localized: "Submodules"), symbol: "shippingbox",
+                      message: String(localized: "Repositories nested inside this one. Right-click one to update or open it."))
                 .background(DotGridBackground())
         case .conflicts:
             if let file = repository.selectedFile {
@@ -199,11 +199,11 @@ struct RepositoryView: View {
                     .id(file.id)
             } else {
                 EmptyPane(
-                    repository.files.isEmpty ? "No conflicts" : "Select a file",
+                    repository.files.isEmpty ? String(localized: "No conflicts") : String(localized: "Select a file"),
                     symbol: repository.files.isEmpty ? "checkmark.seal" : "doc.text",
                     message: repository.files.isEmpty
-                        ? "Every conflicted file in \(repository.name) is resolved."
-                        : "Choose a conflicted file in the list."
+                        ? String(localized: "Every conflicted file in \(repository.name) is resolved.")
+                        : String(localized: "Choose a conflicted file in the list.")
                 )
                 .background(DotGridBackground())
             }
@@ -242,6 +242,12 @@ struct ConflictsSidebar: View {
             }
         }
         .accessibilityIdentifier("conflicted-files")
+        .safeAreaInset(edge: .bottom) {
+            Button("Recorded Resolutions…") { repository.showsResolutions = true }
+                .buttonStyle(.borderless)
+                .padding(8)
+                .accessibilityIdentifier("recorded-resolutions")
+        }
     }
 }
 
@@ -283,6 +289,7 @@ private struct FileRow: View {
     private var badge: some View {
         if file.problem != nil {
             Image(systemName: "exclamationmark.triangle").foregroundStyle(.theme(.danger))
+                .accessibilityLabel(file.problem ?? "")
         } else if file.kind == .binary {
             Text("binary").font(.caption).foregroundStyle(.theme(.textSubtle))
         } else if file.conflictCount > 0 {

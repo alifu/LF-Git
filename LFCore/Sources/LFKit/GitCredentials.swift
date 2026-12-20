@@ -61,6 +61,24 @@ public struct GitCredentials: Sendable {
         try send("reject", "protocol=\(Self.scheme)\nhost=\(account.host)\nusername=\(account.username)\n\n")
     }
 
+    /// The stored password or token of an account, or nil when the helper has none. Never log or keep it.
+    public func password(for account: GitAccount) throws -> String? {
+        let account = try Self.validate(account)
+        let input = "protocol=\(Self.scheme)\nhost=\(account.host)\nusername=\(account.username)\n\n"
+        // No prompt of any kind: without a stored login the answer is "none", not a dialog.
+        let quiet = environment.merging(["GIT_ASKPASS": "", "SSH_ASKPASS": "", "GCM_INTERACTIVE": "never"]) { _, new in new }
+        let result: GitResult
+        do {
+            result = try Git(directory: FileManager.default.temporaryDirectory)
+                .run(["-c", "core.askPass=", "credential", "fill"], stdin: Data(input.utf8), environment: quiet, allowedStatuses: [0, 128])
+        } catch {
+            throw Problem.helperFailed
+        }
+        guard result.status == 0 else { return nil }
+        return String(decoding: result.stdout, as: UTF8.self).split(separator: "\n")
+            .first { $0.hasPrefix("password=") }.map { String($0.dropFirst("password=".count)) }
+    }
+
     /// The helpers git will use (system, global and local configuration); empty when git has nowhere to keep a password.
     public func helper() throws(GitError) -> [String] {
         let result = try Git(directory: FileManager.default.temporaryDirectory)

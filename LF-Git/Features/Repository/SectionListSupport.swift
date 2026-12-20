@@ -5,6 +5,8 @@ import SwiftUI
 struct SimpleRow: View {
     let symbol: String
     var symbolToken: LFThemeToken = .accentText
+    /// What the symbol and its colour say, when that is more than decoration.
+    var symbolLabel: String?
     let title: String
     var subtitle: String?
     var trailing: String?
@@ -13,6 +15,8 @@ struct SimpleRow: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: symbol).foregroundStyle(.theme(symbolToken)).frame(width: 18)
+                .accessibilityLabel(symbolLabel ?? "")
+                .accessibilityHidden(symbolLabel == nil)
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).lineLimit(1).truncationMode(.middle)
                 if let subtitle, !subtitle.isEmpty {

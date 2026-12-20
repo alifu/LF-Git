@@ -60,12 +60,12 @@ struct ChangesSidebar: View {
                 if !repository.status.isClean {
                     // `sides` never changes for one list, so these conditions never insert or remove a section.
                     if sides.showsStaged {
-                        section("Staged", key: "section:staged", changes: staged, tree: repository.changeListing.stagedTree, isStaged: true, action: "Unstage All") {
+                        section(String(localized: "Staged"), key: "section:staged", changes: staged, tree: repository.changeListing.stagedTree, isStaged: true, action: String(localized: "Unstage All")) {
                             app.run { try await changes.unstageAll() }
                         }
                     }
                     if sides.showsUnstaged {
-                        section("Changes", key: "section:unstaged", changes: unstaged, tree: repository.changeListing.unstagedTree, isStaged: false, action: "Stage All") {
+                        section(String(localized: "Changes"), key: "section:unstaged", changes: unstaged, tree: repository.changeListing.unstagedTree, isStaged: false, action: String(localized: "Stage All")) {
                             app.run { try await changes.stageAll() }
                         }
                     }
@@ -295,11 +295,13 @@ private struct ChangeTreeRows: View {
             .buttonStyle(.borderless)
             .help(isStaged ? "Unstage every file in \(node.name) (Space)" : "Stage every file in \(node.name) (Space)")
             .accessibilityIdentifier("\(isStaged ? "unstage" : "stage")-folder-\(node.id)")
+            .accessibilityLabel(isStaged ? String(localized: "Unstage folder \(node.name)") : String(localized: "Stage folder \(node.name)"))
             if !isStaged {
                 Button { discarding = node.items } label: { Image(systemName: "arrow.uturn.backward.circle") }
                     .buttonStyle(.borderless)
                     .help("Discard the changes to every file in \(node.name)")
                     .accessibilityIdentifier("discard-folder-\(node.id)")
+                    .accessibilityLabel(String(localized: "Discard changes in \(node.name)"))
             }
         }
         .contextMenu {

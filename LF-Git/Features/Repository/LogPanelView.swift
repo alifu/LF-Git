@@ -49,7 +49,7 @@ struct LogPanelView: View {
         HStack(spacing: 8) {
             Label("Log", systemImage: "terminal").font(.headline)
             Picker("Show", selection: $filter) {
-                ForEach(LogFilter.allCases) { Text($0.rawValue).tag($0) }
+                ForEach(LogFilter.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()

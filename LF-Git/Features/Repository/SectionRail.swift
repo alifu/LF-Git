@@ -56,7 +56,7 @@ struct SectionRail: View {
     private func tile(_ section: RepositorySection) -> some View {
         let isSelected = repository.section == section
         return SideMenuTile(
-            symbol: section.symbol, title: section.rawValue, isSelected: isSelected,
+            symbol: section.symbol, title: section.title, isSelected: isSelected,
             count: repository.badgeCount(for: section), countFill: section == .conflicts ? .danger : .text,
             identifier: "section-\(section.rawValue)"
         ) {
@@ -76,11 +76,11 @@ struct SectionRail: View {
 
     private var bottomGroup: some View {
         VStack(spacing: Chrome.gutter) {
-            SideMenuTile(symbol: "terminal", title: "Log", isSelected: repository.showsLogPanel,
-                         identifier: "log-button", help: "Show or hide the log panel (⇧⌘L)") {
+            SideMenuTile(symbol: "terminal", title: String(localized: "Log"), isSelected: repository.showsLogPanel,
+                         identifier: "log-button", help: String(localized: "Show or hide the log panel (⇧⌘L)")) {
                 repository.showsLogPanel.toggle()
             }
-            SideMenuTile(symbol: "gearshape", title: "Settings", identifier: "settings-button", help: "Settings (⌘,)") {
+            SideMenuTile(symbol: "gearshape", title: String(localized: "Settings"), identifier: "settings-button", help: String(localized: "Settings (⌘,)")) {
                 settingsTab = SettingsTab.general.rawValue
                 openSettings()
             }

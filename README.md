@@ -26,19 +26,11 @@ Then open **LF-Git**, pick a repository on the dashboard (or **Clone** one), and
 
 ## Screenshots
 
-| | |
-|---|---|
-| ![Changes](docs/images/changes.png) | ![Conflicts](docs/images/conflict.png) |
-| **Changes**: staged and unstaged files in folders, a diff with selected lines (blue) ready to stage with Space or the button, *Stage Hunk* on each hunk | **Conflicts**: pick Current / Incoming / Both / Edit… for each conflict, or accept all; select and copy lines |
-| ![Branches](docs/images/branches.png) | ![History](docs/images/history.png) |
-| **Branches**: local and remote groups, `feature/…` folders, search, pull/push badges, double-click to check out | **History**: graph, files of a commit, and the diff with blame on its left |
-| ![Branch menu](docs/images/branch-menu.png) | ![Accent color](docs/images/settings-accent.png) |
-| **Branch menu** with search, new and delete | **Settings → Theme**: choose the accent color (teal by default) |
+See the [screenshot gallery](docs/images/README.md).
 
-![Side menu](docs/images/side-menu.png)
+## Languages
 
-The side menu on the left, the list and detail cards, and the log panel. To retake the pictures:
-`xcodebuild test -scheme LF-Git -destination 'platform=macOS' -only-testing:LF-GitUITests/ScreenshotTourUITests`, then `Scripts/docs/export-screenshots.sh`.
+LF-Git supports two languages: **English** (base) and **Bahasa Indonesia**. It follows the macOS language, or you can choose one under **Settings › General › Language** (applied after a relaunch). Missing translations fall back to English.
 
 ## Layout
 
@@ -75,13 +67,16 @@ terminal, the **log panel** (⇧⌘L, or the terminal button in the side menu) s
 | Section | What you can do |
 |---|---|
 | **Changes** | Staged and unstaged files in **collapsible sections and folders** (or a flat list; expand/collapse all; collapsed folders stay collapsed when you switch sections and come back). **Space** stages or unstages the selected files, and in the diff the selected lines (or the whole file when none is selected); stage/unstage **hunks** (the button on the `@@` row) or **single lines** (click lines, ⇧/⌘-click for several; new files too), discard (lines too), commit, amend, skip hooks (remembered per repository), ignore a file (`.gitignore` or local exclude), stash one file, file history. Diff options: ignore whitespace, context size, rename detection |
-| **Branches** | **Local and remote branches in separate, collapsible groups** (the list keeps its place when you click a branch, however many there are) (remote names without `origin/`; folders for `feature/…` names; one group per remote when there are several), a **search box**, and a badge on each local branch with the commits to **pull (↓)** and **push (↑)** as of the last fetch. **Double-click** checks a branch out. The commit list, files, diff and blame are always shown: the newest commit of a branch is selected for you. Checkout, new, rename, delete (local and on the remote), merge (default / no-ff / ff-only / squash), rebase onto, reset (soft/mixed/hard), fast-forward from upstream, set/unset upstream, compare with the current branch |
-| **History** | Graph, filter by message/author/file, **reword, edit, squash, fixup, drop, move up/down**, amend an older commit with staged changes, fixup commits and autosquash, revert, **cherry-pick** (copy commits, paste on another branch), reset, detached checkout, branch/tag from a commit, **bisect**, compare any two commits, file history. The **diff has the blame to its left** (who last changed each line, as of that commit; the *Blame* checkbox hides it). Select lines of any diff and **⌘C** copies them as code (without the `+`/`-` column). Select lines of a commit's diff to apply them, revert them, or cut them out of the commit |
+| **Branches** | **Local and remote branches in separate, collapsible groups** (the list keeps its place when you click a branch, however many there are) (remote names without `origin/`; folders for `feature/…` names; one group per remote when there are several), a **search box**, and a badge on each local branch with the commits to **pull (↓)** and **push (↑)** as of the last fetch. **Double-click** checks a branch out. The commit list, files, diff and blame are always shown: the newest commit of a branch is selected for you. Checkout, new, rename, delete (local and on the remote), merge (default / no-ff / ff-only / squash), rebase onto, reset (soft/mixed/hard), fast-forward from upstream, set/unset upstream, compare with the current branch. **Merge** and **rebase** first do a dry run and the confirmation lists the files that would conflict, with conflict counts (a rebase is checked up to the first commit that stops) |
+| **History** | Graph, filter by message/author/file, or by content (**Changed text** is `git log -S`, **Changed regex** is `-G`), **reword, edit, squash, fixup, drop, move up/down**, amend an older commit with staged changes, fixup commits and autosquash, revert, **cherry-pick** (copy commits, paste on another branch), reset, detached checkout, branch/tag from a commit, **bisect**, compare any two commits, file history. A signed commit has a badge (**Verified** when git trusts the key). The **diff has the blame to its left** (who last changed each line, as of that commit; the *Blame* checkbox hides it). Select lines of any diff and **⌘C** copies them as code (without the `+`/`-` column). Select lines of a commit's diff to apply them, revert them, or cut them out of the commit |
 | **Stash** | Stash all / with untracked / staged only / keep index, apply, pop, drop, rename, branch from stash, browse its diff |
 | **Tags** | Lightweight and annotated tags, push, delete (local and remote), checkout, branch from tag |
 | **Remotes** | Add, rename, change URL, remove, fetch, prune, browse remote branches |
 | **Reflog** | Browse, checkout, reset, cherry-pick, branch; **Undo** the last HEAD move (the same button redoes it) |
 | **Worktrees / Submodules** | Add, remove, open; add, update, remove submodules |
+| **Pull Requests** (Remotes section or ⌘K) | GitHub (github.com) and GitLab merge requests of a remote: list open ones, open in the browser, check one out as `pr/<number>`, and create one from the current branch (it is pushed first). Uses the token saved for that exact server under **Settings › Account**; works with `https` and `ssh` remotes |
+| **Git LFS** (Remotes section or ⌘K) | With `git-lfs` installed: files and whether they are downloaded, track a pattern, lock and unlock with the owner shown (**Force Unlock** is in the context menu and asks first). Committing a file somebody else locked asks first |
+| **Recorded Resolutions** (⌘K, or the button under Conflicts) | Switch `rerere` on for the repository, so git reuses how you resolved a conflict; list the recorded resolutions and **Forget** one. A file resolved this way still needs **Mark Resolved** |
 
 **Confirmations:** merge, rebase, reset, fast-forward, pull-and-merge, pull-and-rebase, cherry-pick, squash, fixup and autosquash first ask, naming what will happen (“Rebase ‘feature’ onto ‘main’?”).
 
@@ -145,6 +140,8 @@ palette and run in the repository (`$LFGIT_REPO`, `$LFGIT_BRANCH` are set):
 | Setting (tab) | What it does |
 |---|---|
 | **Commit author** (name, email; Account) | Writes `user.name` / `user.email` to your global `~/.gitconfig`, so commits from the app and from the terminal agree. Empty fields remove the entry; an email without `@` is refused |
+| **Commit signing** (Account) | `commit.gpgsign`, `gpg.format` and `user.signingkey`: sign with a GPG key or an SSH key. Saved with **Save** |
+| **SSH keys** (Account) | Make an ed25519 key in `~/.ssh` (never overwrites), copy the public key, add it to the agent and keychain |
 | **Verify SSL certificates** (Network) | `http.sslVerify`. On by default; switching it off shows a warning and applies to every https remote, so use it only for a server you trust |
 | **Git server accounts (token, password or LDAP)** (Account) | For a server that signs in with a **personal access token** (GitHub, GitLab, Bitbucket; enter the token as the password) or a company (LDAP) account, for example an internal GitLab behind a VPN: enter the server, your username and the password or token. The password is handed to git's own credential helper (the macOS keychain; `osxkeychain` is set up if you have no helper), never stored by the app, so fetch, pull and push work without a prompt. Remove an account to forget the password. A server with a private certificate authority may also need *Verify SSL certificates* off |
 | **Terminal environment** (Environment) | On by default. An app started from the Dock does not get what your shell exports, so a token login that works in a terminal can fail in the app (`gh auth` or `git-credential-manager` helpers not found, `GITHUB_TOKEN` or the SSH agent missing). The app asks your login shell once at launch (with an 8 s limit) and gives git your `PATH`, `SSH_AUTH_SOCK`, `GIT_ASKPASS`/`GIT_SSH_COMMAND`, `GH_TOKEN`/`GITHUB_TOKEN`/`GITLAB_TOKEN` and similar token variables, proxy variables and `GCM_*`. Hooks get the whole login environment (except variables that point git at a repository, such as `GIT_DIR`); git itself gets only the list above. Values are never shown or logged. The section shows which `git` is used and which names were imported; **Reload** re-reads the shell |
@@ -217,6 +214,8 @@ Colors come from `Design/theme.json` through `LFThemeToken`, so a redesign chang
 
 ```bash
 lfgit status                          # conflicted files: type, number of conflicts, size
+lfgit status --json                   # the same list for scripts and agents
+lfgit mcp -C path/to/repo             # MCP server over stdio (see below)
 lfgit resolve --all-current  a.txt    # also: --all-incoming, --all-both, --all-both-incoming-first, --all-base
 lfgit resolve --all-incoming --stage  # no file arguments = every conflicted file; --stage runs git add
 lfgit tui path/to/file                # interactive: [c]urrent [i]ncoming [b]oth [B]oth-reversed [a]ncestor [e]dit [k]eep [q]uit
@@ -230,6 +229,27 @@ lfgit remerge [--stage]               # already conflicted? re-merge project.pbx
 - Binary files can take a whole side (`--all-current` / `--all-incoming`).
 - `-C <dir>` works like in git. `NO_COLOR` disables colours.
 - Base sections (`--all-base`, `a` in `tui`) need `git config merge.conflictStyle diff3`; the merge driver always writes diff3 markers.
+
+### AI agents (MCP)
+
+`lfgit mcp` lets an AI agent resolve a repository's conflicts over the Model Context Protocol. It serves one repository,
+chosen when it starts. For example, with Claude Code:
+
+```bash
+claude mcp add lfgit -- lfgit mcp -C /path/to/repo
+```
+
+| Tool | What it does |
+|---|---|
+| `list_conflicts` | Conflicted files with type, number of conflicts and a `file_hash` |
+| `get_conflict` | Current, base and incoming text of one conflict (at most 64 KiB a side) |
+| `resolve_conflict` | Current, incoming, both, base or custom text for one conflict; returns the new list |
+| `remerge_project` | Semantic `project.pbxproj` merge; a preview unless `dry_run` is false |
+| `stage` | `git add`, only for files resolved through the server with no conflicts left |
+
+There is no tool to push, reset, rebase or commit. A change is refused when the file changed since the agent read it,
+and only files git reports as conflicted can be touched (not through symbolic links). Modify/delete conflicts are left to
+you. File content reaches the agent as data, but an agent can still be misled by it: review the result before you commit.
 
 ### Xcode project files
 
@@ -324,6 +344,16 @@ Or, from the Terminal, remove the quarantine flag instead:
 xattr -dr com.apple.quarantine /Applications/LF-Git.app
 xattr -dr com.apple.quarantine /opt/homebrew/bin/lfgit
 ```
+
+### LF-Git won't open or run
+
+Run the check script. It only reads, and changes nothing. It tests the macOS version, the app and its quarantine flag, git, and recent crash reports:
+
+```bash
+bash Scripts/diagnose.sh
+```
+
+Without the repository, `curl -fsSL https://raw.githubusercontent.com/alifu/LF-Git/main/Scripts/diagnose.sh | bash` runs the same script. Send the output to the maintainer.
 
 ### Build from source
 

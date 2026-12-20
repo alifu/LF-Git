@@ -70,8 +70,10 @@ final class LineCell: NSTableCellView {
 
     required init?(coder: NSCoder) { nil }
 
-    func configure(line: Int, gutter: CGFloat, text: NSAttributedString) {
+    func configure(line: Int, gutter: CGFloat, text: NSAttributedString, side: String? = nil) {
         gutterWidth.constant = gutter
+        // The side of a conflict is otherwise only a background colour.
+        code.setAccessibilityLabel(side.map { "\($0), \(text.string)" })
         number.stringValue = "\(line)"
         code.attributedStringValue = text
     }
@@ -113,41 +115,54 @@ final class ConflictHeaderCell: NSTableCellView {
 
     func configure(conflict: Int, choice: LFChoice, currentLabel: String, hasBase: Bool) {
         self.conflict = conflict
-        let side = currentLabel.isEmpty ? "Current" : "Current (\(currentLabel))"
+        let side = currentLabel.isEmpty ? String(localized: "Current") : String(localized: "Current (\(currentLabel))")
         buttons.arrangedSubviews.forEach { $0.removeFromSuperview() }
         if choice == .unresolved {
             title.stringValue = "◀ \(side)"
-            var actions: [(String, Action)] = [("Accept Current", .current), ("Accept Incoming", .incoming), ("Accept Both", .both)]
-            if hasBase { actions.append(("Accept Base", .base)) }
-            actions.append(("Edit", .edit))
-            actions.append(("Compare", .compare))
+            var actions: [Action] = [.current, .incoming, .both]
+            if hasBase { actions.append(.base) }
+            actions += [.edit, .compare]
             for (index, action) in actions.enumerated() {
                 if index > 0 { buttons.addArrangedSubview(separator()) }
-                buttons.addArrangedSubview(link(action.0, action.1))
+                buttons.addArrangedSubview(link(action))
             }
         } else {
             title.stringValue = "✓ \(Self.describe(choice))"
-            buttons.addArrangedSubview(link("Undo", .undo))
+            buttons.addArrangedSubview(link(.undo))
             buttons.addArrangedSubview(separator())
-            buttons.addArrangedSubview(link("Edit", .edit))
+            buttons.addArrangedSubview(link(.edit))
             buttons.addArrangedSubview(separator())
-            buttons.addArrangedSubview(link("Compare", .compare))
+            buttons.addArrangedSubview(link(.compare))
         }
     }
 
     static func describe(_ choice: LFChoice) -> String {
         switch choice {
-        case .current: "Accepted current"
-        case .incoming: "Accepted incoming"
-        case .bothCurrentFirst: "Accepted both (current first)"
-        case .bothIncomingFirst: "Accepted both (incoming first)"
-        case .base: "Restored base"
-        case .custom: "Edited"
-        case .unresolved: "Unresolved"
+        case .current: String(localized: "Accepted current")
+        case .incoming: String(localized: "Accepted incoming")
+        case .bothCurrentFirst: String(localized: "Accepted both (current first)")
+        case .bothIncomingFirst: String(localized: "Accepted both (incoming first)")
+        case .base: String(localized: "Restored base")
+        case .custom: String(localized: "Edited")
+        case .unresolved: String(localized: "Unresolved")
         }
     }
 
-    private func link(_ title: String, _ action: Action) -> NSButton {
+    /// The title shown, and the English name the identifier is built from.
+    private static func names(_ action: Action) -> (title: String, identifier: String) {
+        switch action {
+        case .current: (String(localized: "Accept Current"), "accept-current")
+        case .incoming: (String(localized: "Accept Incoming"), "accept-incoming")
+        case .both: (String(localized: "Accept Both"), "accept-both")
+        case .base: (String(localized: "Accept Base"), "accept-base")
+        case .edit: (String(localized: "Edit"), "edit")
+        case .compare: (String(localized: "Compare"), "compare")
+        case .undo: (String(localized: "Undo"), "undo")
+        }
+    }
+
+    private func link(_ action: Action) -> NSButton {
+        let (title, identifier) = Self.names(action)
         let button = NSButton(title: title, target: self, action: #selector(tapped(_:)))
         button.isBordered = false
         button.tag = action.rawValue
@@ -156,7 +171,9 @@ final class ConflictHeaderCell: NSTableCellView {
         button.attributedTitle = NSAttributedString(string: title, attributes: [
             .foregroundColor: NSColor.theme(.accentText), .font: NSFont.systemFont(ofSize: 11, weight: .medium),
         ])
-        button.setAccessibilityIdentifier("\(title.lowercased().replacingOccurrences(of: " ", with: "-"))-\(conflict)")
+        button.setAccessibilityIdentifier("\(identifier)-\(conflict)")
+        // The same links repeat for every conflict.
+        button.setAccessibilityLabel(String(localized: "\(title), conflict \(conflict + 1)"))
         return button
     }
 

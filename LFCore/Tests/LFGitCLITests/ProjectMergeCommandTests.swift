@@ -109,6 +109,31 @@ struct RemergeTests {
         #expect(console.output.contains("1 conflict"))
     }
 
+    @Test("the MCP tool previews by default, keeps every backup, and stages only when asked")
+    func mcp() throws {
+        let (fixture, merged) = try conflictedRepository(conflictingSetting: false)
+        let before = fixture.read(projectPath)
+        fixture.sandbox.write(projectPath + ".orig", "earlier copy")
+        let tools = try MCPTools(directory: fixture.directory)
+
+        let preview = try tools.call("remerge_project", ["path": projectPath])
+        #expect(preview?["wrote"] as? Bool == false)
+        #expect(fixture.read(projectPath) == before)
+        #expect(throws: MCPToolError.self) { _ = try tools.call("remerge_project", ["path": projectPath, "dry_run": false]) }
+        #expect(throws: MCPToolError.self) { _ = try tools.call("remerge_project", ["path": projectPath, "dry_run": 0]) }
+
+        let hash = try #require((preview?["files"] as? [[String: Any]])?.first?["file_hash"] as? String)
+        let written = try tools.call("remerge_project", ["path": projectPath, "dry_run": false, "file_hash": hash])
+
+        #expect(written?["clean"] as? Bool == true)
+        #expect(fixture.read(projectPath) == merged.text)
+        #expect(fixture.read(projectPath + ".orig") == "earlier copy")
+        #expect(fixture.read(projectPath + ".orig.1") == before)
+        #expect(try fixture.conflictedPaths() == [projectPath])
+        _ = try tools.call("stage", ["paths": [projectPath]])
+        #expect(try fixture.conflictedPaths().isEmpty)
+    }
+
     @Test("a file whose markers are gone is not overwritten unless --force")
     func protectsManualResolution() throws {
         let (fixture, merged) = try conflictedRepository(conflictingSetting: false)

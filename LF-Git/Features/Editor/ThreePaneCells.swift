@@ -69,7 +69,8 @@ final class PaneLineCell: NSTableCellView {
 
     required init?(coder: NSCoder) { nil }
 
-    func configure(number value: Int?, gutter: CGFloat, text: NSAttributedString, offset: CGFloat) {
+    func configure(number value: Int?, gutter: CGFloat, text: NSAttributedString, offset: CGFloat, pane: String) {
+        code.setAccessibilityLabel("\(pane), \(text.string)")
         gutterWidth.constant = gutter
         number.stringValue = value.map(String.init) ?? ""
         code.attributedStringValue = text
@@ -117,21 +118,26 @@ final class PaneHeaderCell: NSTableCellView {
         case .current, .incoming:
             let isCurrent = pane == .current
             if choice.includes(pane) {
-                stack.addArrangedSubview(title("✓ Taken"))
+                stack.addArrangedSubview(title(String(localized: "✓ Taken")))
             } else {
                 let added = choice.includes(isCurrent ? .incoming : .current)
-                let verb = added ? "Add" : "Accept"
-                stack.addArrangedSubview(isCurrent
+                let verb = added ? String(localized: "Add") : String(localized: "Accept")
+                // The arrows mean nothing when read aloud.
+                let spoken = isCurrent ? String(localized: "\(verb) current, conflict \(conflict + 1)")
+                    : String(localized: "\(verb) incoming, conflict \(conflict + 1)")
+                let button = isCurrent
                     ? link("\(verb) ≫", .takeCurrent, identifier: "accept-current")
-                    : link("≪ \(verb)", .takeIncoming, identifier: "accept-incoming"))
+                    : link("≪ \(verb)", .takeIncoming, identifier: "accept-incoming")
+                button.setAccessibilityLabel(spoken)
+                stack.addArrangedSubview(button)
             }
             stack.addArrangedSubview(title(label))
         case .result:
-            stack.addArrangedSubview(title(choice == .unresolved ? "Unresolved" : choice == .custom ? "✓ Edited" : "✓ Resolved"))
-            if choice != .unresolved { stack.addArrangedSubview(link("Undo", .undo, identifier: "undo")) }
-            if choice == .unresolved && hasBase { stack.addArrangedSubview(link("Accept Base", .base, identifier: "accept-base")) }
-            stack.addArrangedSubview(link("Edit", .edit, identifier: "edit"))
-            stack.addArrangedSubview(link("Compare", .compare, identifier: "compare"))
+            stack.addArrangedSubview(title(choice == .unresolved ? String(localized: "Unresolved") : choice == .custom ? String(localized: "✓ Edited") : String(localized: "✓ Resolved")))
+            if choice != .unresolved { stack.addArrangedSubview(link(String(localized: "Undo"), .undo, identifier: "undo")) }
+            if choice == .unresolved && hasBase { stack.addArrangedSubview(link(String(localized: "Accept Base"), .base, identifier: "accept-base")) }
+            stack.addArrangedSubview(link(String(localized: "Edit"), .edit, identifier: "edit"))
+            stack.addArrangedSubview(link(String(localized: "Compare"), .compare, identifier: "compare"))
         }
     }
 
