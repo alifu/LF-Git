@@ -51,9 +51,11 @@ class GitUITestCase: XCTestCase {
 
     /// `accent` is passed as a launch argument, which beats whatever an earlier run or the user stored.
     /// `arguments` are added after the defaults, e.g. `["-layout.changes", "lanes"]` to pick a layout for this run only.
-    func launch(appearance: String, accent: String = "teal", arguments: [String] = []) -> XCUIApplication {
+    func launch(appearance: String, accent: String = "teal", arguments: [String] = [],
+                environment: [String: String] = [:]) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["--repo", repository.path, "-appearance", appearance, "-accentColor", accent] + arguments
+        app.launchEnvironment = environment
         app.launch()
         return app
     }

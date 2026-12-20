@@ -26,23 +26,11 @@ Then open **LF-Git**, pick a repository on the dashboard (or **Clone** one), and
 
 ## Screenshots
 
-| | |
-|---|---|
-| ![Changes](docs/images/changes.png) | ![Conflicts](docs/images/conflict.png) |
-| **Changes**: staged and unstaged files in folders, a diff with selected lines (blue) ready to stage with Space or the button, *Stage Hunk* on each hunk | **Conflicts**: pick Current / Incoming / Both / Edit… for each conflict, or accept all; select and copy lines |
-| ![Branches](docs/images/branches.png) | ![History](docs/images/history.png) |
-| **Branches**: local and remote groups, `feature/…` folders, search, pull/push badges, double-click to check out | **History**: graph, files of a commit, and the diff with blame on its left |
-| ![Branch menu](docs/images/branch-menu.png) | ![Accent color](docs/images/settings-accent.png) |
-| **Branch menu** with search, new and delete | **Settings → Theme**: choose the accent color (teal by default) |
-
-![Side menu](docs/images/side-menu.png)
-
-The side menu on the left, the list and detail cards, and the log panel. To retake the pictures:
-`xcodebuild test -scheme LF-Git -destination 'platform=macOS' -only-testing:LF-GitUITests/ScreenshotTourUITests`, then `Scripts/docs/export-screenshots.sh`.
+See the [screenshot gallery](docs/images/README.md).
 
 ## Languages
 
-LF-Git supports two languages: **English** (base) and **Bahasa Indonesia**. It will follow the macOS language setting; no extra setting is needed. Missing translations fall back to English.
+LF-Git supports two languages: **English** (base) and **Bahasa Indonesia**. It follows the macOS language, or you can choose one under **Settings › General › Language** (applied after a relaunch). Missing translations fall back to English.
 
 ## Layout
 

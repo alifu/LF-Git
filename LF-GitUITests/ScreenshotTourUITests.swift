@@ -1,13 +1,42 @@
 import XCTest
 
 /// Not a check of behaviour: walks through the features and keeps a screenshot of each (attachments named `shot-…`),
-/// which `Scripts/docs/export-screenshots.sh` copies into `docs/images/` for the README.
+/// which `Scripts/docs/export-screenshots.sh` copies into `docs/images/` for the gallery.
 final class ScreenshotTourUITests: GitUITestCase {
     private func item(_ app: XCUIApplication, _ id: String) -> XCUIElement { app.descendants(matching: .any)[id] }
 
+    /// An empty home folder for the app, so no picture shows the real user's name, keys, accounts or settings.
+    private var home: URL!
+
+    override func setUpWithError() throws {
+        try super.setUpWithError()
+        home = FileManager.default.temporaryDirectory.appendingPathComponent("lfgit-ui-home-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: home.appendingPathComponent(".ssh"), withIntermediateDirectories: true)
+        try "[user]\n\tname = UI Test\n\temail = ui@example.com\n"
+            .write(to: home.appendingPathComponent(".gitconfig"), atomically: true, encoding: .utf8)
+    }
+
+    override func tearDownWithError() throws {
+        try? FileManager.default.removeItem(at: home)
+        try super.tearDownWithError()
+    }
+
+    /// A new home folder means the small default window, where the toolbar does not fit: zoom it to the screen.
+    private func launchDemo(arguments: [String] = []) -> XCUIApplication {
+        let app = launch(appearance: "light", arguments: arguments,
+                         environment: ["HOME": home.path, "CFFIXED_USER_HOME": home.path])
+        let zoom = app.windows.firstMatch.buttons[XCUIIdentifierFullScreenWindow]
+        XCTAssertTrue(zoom.waitForExistence(timeout: 15))
+        XCUIElement.perform(withKeyModifiers: .option) { zoom.click() }
+        // Off the button, or its menu stays open over the pictures.
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.7)).hover()
+        Thread.sleep(forTimeInterval: 0.8)
+        return app
+    }
+
     func testTourOfTheFeatures() throws {
         try buildDemoProject()
-        let app = launch(appearance: "light")
+        let app = launchDemo()
 
         // Changes: staged and unstaged folders, a diff with selected lines.
         let row = item(app, "change-unstaged-Sources/Greeter.swift")
@@ -58,6 +87,20 @@ final class ScreenshotTourUITests: GitUITestCase {
         Thread.sleep(forTimeInterval: 1.5)
         shot(app, "history")
 
+        // Search what the commits changed, not only their messages.
+        app.popUpButtons.containing(NSPredicate(format: "value == 'Message'")).firstMatch.click()
+        app.menuItems["Changed text"].click()
+        let filter = item(app, "history-filter")
+        filter.click()
+        filter.typeText("greet\r")
+        Thread.sleep(forTimeInterval: 1.5)
+        shot(app, "history-search")
+        app.popUpButtons.containing(NSPredicate(format: "value == 'Changed text'")).firstMatch.click()
+        app.menuItems["Message"].click()
+        filter.click()
+        filter.typeKey("a", modifierFlags: .command)
+        filter.typeText("\u{8}\r") // empty again for the pictures that follow
+
         // The side menu with the log panel open, over the History section.
         showSection("History", in: app)
         item(app, "log-button").click()
@@ -81,6 +124,31 @@ final class ScreenshotTourUITests: GitUITestCase {
         Thread.sleep(forTimeInterval: 0.8)
         shot(app, "settings-accent", window: "Settings")
         item(app, "settings-accent-teal").click() // leave the default behind
+
+        // Settings: the language choice, then commit signing and SSH keys.
+        openTab("General", in: app)
+        XCTAssertTrue(item(app, "settings-language-system").waitForExistence(timeout: 5))
+        shot(app, "settings-language", window: "Settings")
+        openTab("Account", in: app)
+        Thread.sleep(forTimeInterval: 1.5)
+        shot(app, "settings-account", window: "Settings")
+    }
+
+    func testTourInIndonesian() throws {
+        try buildDemoProject()
+        let app = launchDemo(arguments: ["-AppleLanguages", "(id)", "-AppleLocale", "id_ID"])
+        let row = item(app, "change-unstaged-Sources/Greeter.swift")
+        XCTAssertTrue(row.waitForExistence(timeout: 15))
+        row.click()
+        XCTAssertTrue(item(app, "diff-view").waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 0.5)
+        shot(app, "indonesian")
+    }
+
+    private func openTab(_ title: String, in app: XCUIApplication) {
+        let tab = app.buttons[title].exists ? app.buttons[title] : app.radioButtons[title]
+        XCTAssertTrue(tab.firstMatch.waitForExistence(timeout: 5))
+        tab.firstMatch.click()
     }
 
     func testTourOfAConflict() throws {
@@ -91,7 +159,7 @@ final class ScreenshotTourUITests: GitUITestCase {
         try commit("Main", files: ["Sources/App.swift": "import Foundation\n\nlet greeting = \"hello from main\"\nlet count = 1\n"])
         try git("merge", "feature", allowFailure: true)
 
-        let app = launch(appearance: "light")
+        let app = launchDemo()
         XCTAssertTrue(app.buttons["accept-current-0"].waitForExistence(timeout: 15))
         shot(app, "conflict")
 
