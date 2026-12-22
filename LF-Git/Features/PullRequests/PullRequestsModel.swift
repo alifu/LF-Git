@@ -27,13 +27,13 @@ final class PullRequestsModel {
     @ObservationIgnored private let repository: RepositoryModel
     @ObservationIgnored private let accounts: [GitAccount]
     @ObservationIgnored private let credentials: GitCredentials
-    @ObservationIgnored private let transport: PullRequestService.Transport
+    @ObservationIgnored private let transport: PullRequestService.Transport?
 
     var target: Target? { targets.first { $0.remote == selectedRemote } }
 
     init(repository: RepositoryModel, accounts: [GitAccount] = GitAccountsModel().accounts,
          credentials: GitCredentials = GitCredentials(),
-         transport: @escaping PullRequestService.Transport = PullRequestService.send) {
+         transport: PullRequestService.Transport? = nil) {
         self.repository = repository
         self.accounts = accounts
         self.credentials = credentials
@@ -66,9 +66,10 @@ final class PullRequestsModel {
 
     func checkout(_ request: PullRequest) async throws {
         guard let target else { return }
-        let remote = target.remote, kind = target.kind
+        let remote = target.remote, kind = target.kind, untrusted = target.account.allowsUntrustedCertificate
         try await repository.perform(String(localized: "Checking out #\(String(request.number))…"), cancellable: true) { client, token in
-            try client.checkoutPullRequest(request.number, on: kind, remote: remote, cancellation: token)
+            try client.checkoutPullRequest(request.number, on: kind, remote: remote,
+                                          allowUntrustedCertificate: untrusted, cancellation: token)
         }
     }
 
@@ -103,7 +104,8 @@ final class PullRequestsModel {
         guard let token = try await Self.password(for: account, in: credentials) else {
             throw PullRequestService.Problem.unauthorized
         }
-        return PullRequestService(host: account.host, path: target.path, token: token, transport: transport)
+        return PullRequestService(host: account.host, path: target.path, token: token,
+                                  transport: transport ?? PullRequestService.transport(for: account))
     }
 
     private func attempt(_ work: () async throws -> Void) async {

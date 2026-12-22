@@ -36,6 +36,7 @@ public struct PullRequestService: Sendable {
         case redirected
         case server(status: Int, message: String)
         case unexpectedResponse
+        case certificate
 
         public var errorDescription: String? {
             switch self {
@@ -45,6 +46,9 @@ public struct PullRequestService: Sendable {
             case .redirected: "The server answered with a redirect, which is not followed. Check the remote's address."
             case .server(let status, let message): "The server answered \(status)" + (message.isEmpty ? "." : ": \(message)")
             case .unexpectedResponse: "The server's answer was not understood."
+            case .certificate:
+                "The secure connection failed: the server's certificate is not trusted. For a private server you trust, "
+                    + "turn on “Allow untrusted certificate” for it under Settings › Account."
             }
         }
     }
@@ -146,7 +150,12 @@ public struct PullRequestService: Sendable {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = try JSONSerialization.data(withJSONObject: post)
         }
-        let (data, response) = try await transport(request)
+        let (data, response): (Data, HTTPURLResponse)
+        do {
+            (data, response) = try await transport(request)
+        } catch let error as URLError where Self.certificateFailures.contains(error.code) {
+            throw Problem.certificate
+        }
         try Self.check(response, data: data)
         guard let value = try? JSONSerialization.jsonObject(with: data) else { throw Problem.unexpectedResponse }
         return value
@@ -173,7 +182,22 @@ public struct PullRequestService: Sendable {
 
     /// No cookies, no cache, and no redirects: the token must not travel anywhere but the address asked for.
     public static func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
-        let session = URLSession(configuration: .ephemeral, delegate: RedirectRefusal(), delegateQueue: nil)
+        try await send(request, trustedHost: nil)
+    }
+
+    /// The transport for an account: when it allows an untrusted certificate, that one host skips the check.
+    public static func transport(for account: GitAccount) -> Transport {
+        let trusted = account.allowsUntrustedCertificate ? account.host : nil
+        return { try await send($0, trustedHost: trusted) }
+    }
+
+    private static let certificateFailures: Set<URLError.Code> = [
+        .secureConnectionFailed, .serverCertificateUntrusted, .serverCertificateHasUnknownRoot,
+        .serverCertificateHasBadDate, .serverCertificateNotYetValid,
+    ]
+
+    private static func send(_ request: URLRequest, trustedHost: String?) async throws -> (Data, HTTPURLResponse) {
+        let session = URLSession(configuration: .ephemeral, delegate: RedirectRefusal(trustedHost: trustedHost), delegateQueue: nil)
         defer { session.finishTasksAndInvalidate() }
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw Problem.unexpectedResponse }
@@ -181,7 +205,35 @@ public struct PullRequestService: Sendable {
     }
 }
 
+/// Whether a certificate that fails the system's check may be accepted for a server.
+public enum CertificateTrust {
+    /// Only the account's own host, never a host a redirect or a lookalike name leads to. The port is not part of the name.
+    public static func allows(challengeHost: String, trustedHost: String?) -> Bool {
+        guard let trustedHost else { return false }
+        let trusted = trustedHost.split(separator: ":").first.map(String.init) ?? trustedHost
+        return challengeHost.lowercased() == trusted.lowercased()
+    }
+}
+
 public final class RedirectRefusal: NSObject, URLSessionTaskDelegate, Sendable {
+    private let trustedHost: String?
+
+    /// - Parameter trustedHost: a server whose certificate is accepted even when the system does not trust it.
+    public init(trustedHost: String? = nil) {
+        self.trustedHost = trustedHost
+    }
+
+    public func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge,
+                           completionHandler: @escaping @Sendable (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
+        let space = challenge.protectionSpace
+        guard space.authenticationMethod == NSURLAuthenticationMethodServerTrust, let trust = space.serverTrust,
+              CertificateTrust.allows(challengeHost: space.host, trustedHost: trustedHost) else {
+            completionHandler(.performDefaultHandling, nil)
+            return
+        }
+        completionHandler(.useCredential, URLCredential(trust: trust))
+    }
+
     public func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                            newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
         completionHandler(nil)
@@ -192,17 +244,20 @@ extension GitClient {
     /// Fetches request `number` into the local branch `pr/<number>` and switches to it. The server's branch
     /// name is never used, and an existing `pr/<number>` only moves forward.
     public func checkoutPullRequest(_ number: Int, on kind: PullRequestHost, remote: String,
+                                    allowUntrustedCertificate: Bool = false,
                                     timeout: TimeInterval? = defaultRemoteTimeout,
                                     cancellation: GitCancellation? = nil) throws {
         try requireName(remote, what: "remote name")
+        // Only for this fetch: the setting is never written to the repository's or the user's configuration.
+        let tls = allowUntrustedCertificate ? ["-c", "http.sslVerify=false"] : []
         guard number > 0 else { throw GitClientError.unsupported("\(number) is not a \(kind.requestName) number.") }
         let branch = "pr/\(number)"
         let current = try git.run(["symbolic-ref", "-q", "--short", "HEAD"], allowedStatuses: [0, 1]).text
         if current == branch {
-            try git.run(["fetch", "-q", remote, kind.ref(number)], timeout: timeout, cancellation: cancellation)
+            try git.run(tls + ["fetch", "-q", remote, kind.ref(number)], timeout: timeout, cancellation: cancellation)
             try git.run(["merge", "-q", "--ff-only", "FETCH_HEAD"])
         } else {
-            try git.run(["fetch", "-q", remote, "\(kind.ref(number)):refs/heads/\(branch)"],
+            try git.run(tls + ["fetch", "-q", remote, "\(kind.ref(number)):refs/heads/\(branch)"],
                         timeout: timeout, cancellation: cancellation)
             try git.run(["switch", "-q", branch])
         }

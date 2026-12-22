@@ -1,7 +1,7 @@
 class Lfgit < Formula
   desc "Merge tool and Git client for conflicts in files of any size"
   homepage "https://github.com/alifu/LF-Git"
-  url "https://github.com/alifu/LF-Git/archive/refs/tags/v1.0.0.tar.gz"
+  url "https://github.com/alifu/LF-Git/archive/refs/tags/v1.0.1.tar.gz"
   sha256 "e1f06e1c3b850e7e4edba9c136640f2591a965e6c0f1c0f1da1c291484b57663"
   license "MIT"
   head "https://github.com/alifu/LF-Git.git", branch: "main"

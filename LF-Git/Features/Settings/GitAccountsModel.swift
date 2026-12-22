@@ -58,6 +58,12 @@ final class GitAccountsModel {
         return accounts.first { GitCredentials.canonicalHost($0.host) == key }
     }
 
+    /// Skips the certificate check for this server only. Off unless the person turns it on.
+    func setAllowsUntrustedCertificate(_ allowed: Bool, for account: GitAccount) {
+        accounts = accounts.map { $0.id == account.id ? GitAccount(host: $0.host, username: $0.username, allowsUntrustedCertificate: allowed) : $0 }
+        persist()
+    }
+
     func remove(_ account: GitAccount) {
         do {
             try credentials.remove(account)
