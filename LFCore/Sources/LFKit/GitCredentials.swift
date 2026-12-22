@@ -6,12 +6,24 @@ public struct GitAccount: Equatable, Hashable, Sendable, Codable, Identifiable {
     /// Host name, with `:port` when the server does not use 443.
     public var host: String
     public var username: String
+    /// For a private server whose certificate the system does not trust (self-signed or an internal CA).
+    /// Skips the certificate check for this server only, in the app's own requests and the fetch of a merge request.
+    public var allowsUntrustedCertificate: Bool
 
     public var id: String { "\(username)@\(host)" }
 
-    public init(host: String, username: String) {
+    public init(host: String, username: String, allowsUntrustedCertificate: Bool = false) {
         self.host = host
         self.username = username
+        self.allowsUntrustedCertificate = allowsUntrustedCertificate
+    }
+
+    // Accounts saved before this option existed have no such key: they keep the check on.
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        host = try values.decode(String.self, forKey: .host)
+        username = try values.decode(String.self, forKey: .username)
+        allowsUntrustedCertificate = try values.decodeIfPresent(Bool.self, forKey: .allowsUntrustedCertificate) ?? false
     }
 }
 

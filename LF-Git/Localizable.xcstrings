@@ -9279,6 +9279,46 @@
           }
         }
       }
+    },
+    "Allow untrusted certificate" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izinkan sertifikat yang tidak tepercaya"
+          }
+        }
+      }
+    },
+    "The certificate of %@ is no longer checked, so anyone on the network could read the token. Use it only for a private server you trust." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sertifikat %@ tidak lagi diperiksa, sehingga siapa pun di jaringan dapat membaca token. Gunakan hanya untuk server pribadi yang Anda percaya."
+          }
+        }
+      }
+    },
+    "Remove this login?" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hapus login ini?"
+          }
+        }
+      }
+    },
+    "This deletes the saved password for %@ from your keychain, so the terminal and other git tools lose it too." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ini menghapus kata sandi tersimpan untuk %@ dari keychain Anda, sehingga terminal dan alat git lain juga kehilangannya."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

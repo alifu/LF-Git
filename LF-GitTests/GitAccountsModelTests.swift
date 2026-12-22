@@ -61,4 +61,20 @@ struct GitAccountsModelTests {
         #expect(model.isError)
         #expect(model.accounts.isEmpty)
     }
+
+    @Test("allowing an untrusted certificate is per account, kept, and off by default")
+    func untrustedCertificate() throws {
+        let (model, dir, defaults) = try makeModel()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        model.remember(host: "git.corp", username: "ada", password: "pw")
+        model.remember(host: "other.corp", username: "ada", password: "pw")
+        #expect(model.accounts.allSatisfy { !$0.allowsUntrustedCertificate })
+
+        let corp = try #require(model.accounts.first { $0.host == "git.corp" })
+        model.setAllowsUntrustedCertificate(true, for: corp)
+
+        let reloaded = GitAccountsModel(credentials: GitCredentials(), defaults: defaults)
+        #expect(reloaded.accounts.first { $0.host == "git.corp" }?.allowsUntrustedCertificate == true)
+        #expect(reloaded.accounts.first { $0.host == "other.corp" }?.allowsUntrustedCertificate == false)
+    }
 }

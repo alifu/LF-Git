@@ -148,3 +148,61 @@ struct PullRequestTests {
         #expect(try credentials.password(for: account) == "t0ken")
     }
 }
+
+@Suite("Servers with a certificate the system does not trust")
+struct UntrustedCertificateTests {
+    @Test("an account saved before the option existed still loads, with the check on")
+    func oldAccounts() throws {
+        let old = Data(#"{"host":"git.corp","username":"ada"}"#.utf8)
+        let account = try JSONDecoder().decode(GitAccount.self, from: old)
+        #expect(!account.allowsUntrustedCertificate)
+        var relaxed = account
+        relaxed.allowsUntrustedCertificate = true
+        let again = try JSONDecoder().decode(GitAccount.self, from: JSONEncoder().encode(relaxed))
+        #expect(again.allowsUntrustedCertificate)
+    }
+
+    @Test("only the account's own host is trusted, whatever the case or port")
+    func onlyThatHost() {
+        #expect(CertificateTrust.allows(challengeHost: "Git.Corp", trustedHost: "git.corp:8443"))
+        #expect(CertificateTrust.allows(challengeHost: "git.corp", trustedHost: "git.corp"))
+        #expect(!CertificateTrust.allows(challengeHost: "evil.io", trustedHost: "git.corp"))
+        #expect(!CertificateTrust.allows(challengeHost: "git.corp.evil.io", trustedHost: "git.corp"))
+        #expect(!CertificateTrust.allows(challengeHost: "git.corp", trustedHost: nil))
+    }
+
+    @Test("a failed secure connection tells where to allow the certificate")
+    func hint() async {
+        for code in [URLError.secureConnectionFailed, .serverCertificateUntrusted, .serverCertificateHasUnknownRoot] {
+            let failing = PullRequestService(host: "git.corp", path: "g/app", token: "t") { _ in throw URLError(code) }
+            do {
+                _ = try await failing.list()
+                Issue.record("expected a failure")
+            } catch {
+                #expect(error as? PullRequestService.Problem == .certificate)
+                #expect(error.localizedDescription.contains("Settings"))
+            }
+        }
+    }
+
+    @Test("other network errors are not mistaken for a certificate problem")
+    func otherErrors() async {
+        let offline = PullRequestService(host: "git.corp", path: "g/app", token: "t") { _ in throw URLError(.notConnectedToInternet) }
+        await #expect(throws: URLError.self) { try await offline.list() }
+    }
+
+    @Test("a checkout can skip the certificate check for its fetch")
+    func checkout() throws {
+        let fixture = try GitFixture()
+        try fixture.commit("a.txt", "1\n")
+        _ = try fixture.addOrigin()
+        let client = GitClient(directory: fixture.directory)
+        try client.createBranch("work")
+        try fixture.commit("b.txt", "2\n", message: "proposed")
+        try fixture.git.run(["push", "-q", "origin", "work:refs/pull/7/head"])
+        try client.switchBranch("main")
+
+        try client.checkoutPullRequest(7, on: .github, remote: "origin", allowUntrustedCertificate: true)
+        #expect(try client.log().first?.subject == "proposed")
+    }
+}
